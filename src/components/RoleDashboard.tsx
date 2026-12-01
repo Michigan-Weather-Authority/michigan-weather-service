@@ -137,6 +137,9 @@ export function RoleDashboard({
         {/* COMMUTER CARD */}
         {(selectedFilter === "all" || selectedFilter === "commuter") && activeRoles.includes("commuter") && (
           <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+        {/* COMMUTER CARD */}
+        {(selectedFilter === "all" || selectedFilter === "commuter") && activeRoles.includes("commuter") && (
+          <div className="rounded-lg border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
                 <Car className="h-4 w-4 text-accent" /> Commuter Index
@@ -156,7 +159,20 @@ export function RoleDashboard({
                 <span>Precipitation Odds:</span>
                 <span className="font-semibold text-foreground">{precipProb}%</span>
               </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span>MDOT MiDrive Corridors:</span>
+                <span className="font-semibold text-foreground">I-94 & I-96 Monitored</span>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span>Track-A-Plow Status:</span>
+                <span className="font-semibold text-accent font-mono text-[11px]">119 Statewide Active</span>
+              </div>
             </div>
+            {flashFreezeRisk && (
+              <div className="text-[11px] text-red-400 bg-red-500/10 p-2 rounded border border-red-500/20">
+                ⚠️ Rapid temp drop near 32°F with moisture. Black ice risk elevated across highway overpasses.
+              </div>
+            )}
           </div>
         )}
 
