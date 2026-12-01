@@ -40,6 +40,7 @@ import { WeatherBriefing } from "@/components/WeatherBriefing";
 import { MobileMenu } from "@/components/MobileMenu";
 import { MoonPhase } from "@/components/MoonPhase";
 import { RoleDashboard } from "@/components/RoleDashboard";
+import { PowerOutageRoadOverlay } from "@/components/PowerOutageRoadOverlay";
 
 
 
@@ -500,6 +501,15 @@ function HomePage() {
               <WeatherBriefing city={city.name} periods={weather.data.hourly.properties.periods} alertCount={nwsAlerts.isSuccess ? cityAlerts.length : null} />
             <MoonPhase />
             </section>
+            {/* Daily Outlook & Briefing */}
+            <section className="weather-personal min-w-0 border-b border-border pb-6">
+              ...
+            </section>
+
+            {/* Live Michigan Power Outage & Road Conditions Overlay */}
+            <div className="min-w-0">
+              <PowerOutageRoadOverlay />
+            </div>
 
             {/* Radar */}
             <div className="weather-radar min-w-0"><RadarPanel /></div>
