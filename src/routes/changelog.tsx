@@ -36,6 +36,7 @@ const STATUSES: Status[] = [
   { id: "stable",      label: "Stable",            desc: "Generally available, recommended for everyone",           cls: "bg-accent/20 text-accent border border-accent/50" },
   { id: "lts",         label: "LTS",               desc: "Long-term support — extended maintenance window",         cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
   { id: "lts-patch",   label: "LTS Patch",         desc: "Maintenance or security-only update for an LTS version",  cls: "bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30" },
+  { id: "lts-minor-addition",   label: "LTS Minor Addition",         desc: "Minor Addition to LTS Version",  cls: "bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30" },
   { id: "eol",         label: "EOL",               desc: "End of life — no longer supported, please upgrade",       cls: "bg-foreground/10 text-muted-foreground border border-border line-through" },
   { id: "security",     label: "Security",           desc: "Patches for vulnerabilities or access control fixes",     cls: "bg-destructive/20 text-destructive border border-destructive/50" },
   { id: "bug-fix",      label: "Bug Fix",            desc: "Fixes for unexpected application behavior or UI glitches", cls: "bg-warning/20 text-warning border border-warning/50" },
@@ -54,6 +55,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "4.1.0",
+    date: "Dec 1, 2026",
+    status: "lts-minor-addition",
+    title: "Spotter Credibility Badges, Hailey Staff Triage, & Live Outage/Road Overlay",
+    bullets: [
+      "Spotter Credibility Tiers: Awarded verified badges (SKYWARN Certified, Top Reporter, and Verified Spotter) based on community confirmations and certified spotter training.",
+      "Hailey for Staff: Added automated AI report triage in the Command Console to evaluate citizen storm reports and recommend 1-click MIWeather Network Notifications.",
+      "Live Grid & MDOT Telemetry: Integrated DTE Energy and Consumers Energy county-level outage counters alongside real-time MDOT MiDrive winter road conditions and Track-A-Plow active fleet counters.",
+      "Commuter Index Enhancements: Commuter dashboard cards now feature real-time highway corridor statuses and flash-freeze monitoring across I-94, I-96, I-75, and US-131.",
+    ],
+  },
+  {
     version: "4.0.1",
     date: "Nov 15, 2026",
     status: "stable",
@@ -63,18 +76,6 @@ const ENTRIES: Entry[] = [
       "Security changes and bug fixes.",
       "Fixed changelog build error.",
       "Fixed changelog page with legacy brand reductions and eliminations.",
-    ],
-  },
-  {
-    version: "4.0.0",
-    date: "Nov 15, 2026",
-    status: "revamp",
-    title: "MIWeather arrives",
-    bullets: [
-      "MIWeather by Michigan Weather Authority replaces the previous branding across pages, sharing, and app installation.",
-      "New lake-teal and coral identity, consistent weather mark, and redesigned local conditions and personalized outlook layout.",
-      "Retired the Project MIWeather announcement; management status updates remain available.",
-      "Fixed duplicate EAS definitions and the management-access import that prevented pages from loading.",
     ],
   },
   {
