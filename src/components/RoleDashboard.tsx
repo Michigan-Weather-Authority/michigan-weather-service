@@ -137,9 +137,6 @@ export function RoleDashboard({
         {/* COMMUTER CARD */}
         {(selectedFilter === "all" || selectedFilter === "commuter") && activeRoles.includes("commuter") && (
           <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-        {/* COMMUTER CARD */}
-        {(selectedFilter === "all" || selectedFilter === "commuter") && activeRoles.includes("commuter") && (
-          <div className="rounded-lg border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
                 <Car className="h-4 w-4 text-accent" /> Commuter Index
