@@ -1,0 +1,35 @@
+name: Deploy to Surge
+
+on:
+  push:
+    branches:
+      - main # Change to 'master' if your default branch is named master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Uncomment the lines below if you have a build step (e.g., React, Vite, Vue)
+      # - name: Install dependencies
+      #   run: npm ci
+      # - name: Build project
+      #   run: npm run build
+
+      - name: Install Surge CLI
+        run: npm install --global surge
+
+      - name: Deploy to Surge
+        # Change './' to './dist' or './build' if you use a build step
+        run: surge ./ miweatherapp.surge.sh
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
