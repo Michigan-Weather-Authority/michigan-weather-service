@@ -31,6 +31,8 @@ import { cn } from "@/lib/utils";
 import { CommandExtras, type CommandSnapshot } from "@/components/CommandExtras";
 import { getManagementAccess } from "@/lib/role.functions";
 import { OUTLOOK_TYPES, OUTLOOK_RISKS, FORECAST_TYPES, outlookProduct } from "@/lib/outlook-forecast-types";
+import { SpotterTriageQueue } from "@/components/SpotterTriageQueue";
+
 
 
 export const Route = createFileRoute("/command")({
@@ -1230,6 +1232,18 @@ function CommandConsole({ code, onLock }: { code: string; onLock?: () => void })
                 })}
               </div>
             )}
+          </div>
+
+          {/* Spotter Triage Queue */}
+          <div className="glass liquid rounded-2xl p-4">
+            <SpotterTriageQueue
+              onApplyAlert={(headline, county, notes) => {
+                setKind("mwa-network");
+                setHeadline(headline);
+                setDescription(notes);
+                toast.info(`Populated broadcast for ${county}!`);
+              }}
+            />
           </div>
 
           {/* Broadcast history */}
