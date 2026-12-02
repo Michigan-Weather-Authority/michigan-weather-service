@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { triageReportWithHailey } from "@/lib/hailey.functions";
-import { listReports } from "@/lib/spotter-reports.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { listReportsForStaff, staffDeleteReport } from "@/lib/spotter-staff.functions";
+import { SpotterApplicationsReview } from "@/components/SpotterApplicationsReview";
 import { SpotterBadge } from "@/components/SpotterBadge";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, ShieldCheck, AlertCircle, ArrowRight, Loader2, CheckCircle2, MapPin } from "lucide-react";
+import { Sparkles, ShieldCheck, AlertCircle, ArrowRight, Loader2, CheckCircle2, MapPin, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 
 interface TriageResult {
@@ -24,8 +26,21 @@ export function SpotterTriageQueue({ onApplyAlert }: Props) {
   const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
   const [triageResults, setTriageResults] = useState<Record<string, TriageResult>>({});
 
+  const listStaff = useServerFn(listReportsForStaff);
+  const removeReport = useServerFn(staffDeleteReport);
+
+  const deleteReport = async (id: string, quiet = false) => {
+    try {
+      await removeReport({ data: { report_id: id } });
+      setReports((prev) => prev.filter((r) => r.id !== id));
+      if (!quiet) toast.success("Report deleted");
+    } catch {
+      toast.error("Could not delete report");
+    }
+  };
+
   useEffect(() => {
-    listReports({ data: { limit: 10 } })
+    listStaff()
       .then((data) => setReports(data || []))
       .catch(() => toast.error("Failed to load spotter reports"))
       .finally(() => setLoading(false));
@@ -54,7 +69,7 @@ export function SpotterTriageQueue({ onApplyAlert }: Props) {
     }
   };
 
-  const handleExecuteAction = (report: any, triage: TriageResult) => {
+  const handleExecuteAction = async (report: any, triage: TriageResult) => {
     if (triage.action === "verify_and_alert" && onApplyAlert) {
       onApplyAlert(
         triage.alertHeadline || `Confirmed Spotter Report: ${report.kind.toUpperCase()}`,
@@ -63,8 +78,9 @@ export function SpotterTriageQueue({ onApplyAlert }: Props) {
       );
       toast.success("Loaded alert into Command Console!");
     } else {
-      toast.success("Report marked verified by staff.");
+      toast.success("Hailey's action applied.");
     }
+    await deleteReport(report.id, true);
   };
 
   if (loading) {
@@ -117,6 +133,15 @@ export function SpotterTriageQueue({ onApplyAlert }: Props) {
                     <Button
                       size="sm"
                       variant="outline"
+                      onClick={() => { if (confirm("Delete this report?")) deleteReport(r.id); }}
+                      className="h-7 text-xs gap-1 border-destructive/40 text-destructive hover:bg-destructive/10"
+                      aria-label="Delete report"
+                    >
+                      <Trash2 className="h-3 w-3" /> Delete
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
                       disabled={isEvaluating}
                       onClick={() => handleAskHailey(r)}
                       className="h-7 text-xs gap-1 border-violet-500/40 bg-violet-500/10 text-violet-400 hover:bg-violet-500/20"
@@ -125,6 +150,14 @@ export function SpotterTriageQueue({ onApplyAlert }: Props) {
                       Ask Hailey
                     </Button>
                   </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <User className="h-3 w-3" />
+                  Reported by <span className="text-foreground font-semibold">{r.reporter_name || r.reporter_email || "Unknown account"}</span>
+                  {r.reporter_email && r.reporter_name && <span>({r.reporter_email})</span>}
+                  {r.reporter_verified && <span className="text-accent font-semibold">· Verified Spotter</span>}
+                  <span>· {new Date(r.created_at).toLocaleString()}</span>
                 </div>
 
                 {r.notes && (
@@ -178,6 +211,10 @@ export function SpotterTriageQueue({ onApplyAlert }: Props) {
           })}
         </div>
       )}
+      <p className="text-[10px] text-muted-foreground">Reports are deleted automatically after 24 hours, or right after Hailey's action is applied.</p>
+      <div className="border-t border-border pt-3">
+        <SpotterApplicationsReview />
+      </div>
     </div>
   );
 }

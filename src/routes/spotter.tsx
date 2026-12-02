@@ -1,3 +1,4 @@
+import { SpotterApplyCard } from "@/components/SpotterApplyCard";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
@@ -177,6 +178,7 @@ function SpotterSubmit() {
           <Send className="h-4 w-4 mr-2" /> {mutation.isPending ? "Submitting…" : "Submit report"}
         </Button>
       </div>
+      <SpotterApplyCard />
       <Toaster />
     </div>
   );

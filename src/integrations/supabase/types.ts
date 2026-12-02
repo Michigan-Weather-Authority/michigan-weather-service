@@ -454,6 +454,49 @@ export type Database = {
         }
         Relationships: []
       }
+      spotter_applications: {
+        Row: {
+          created_at: string
+          full_name: string
+          home_county: string
+          id: string
+          reason: string
+          reviewed_at: string | null
+          skywarn_cert_id: string | null
+          skywarn_trained_on: string
+          status: string
+          user_id: string
+          years_experience: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          home_county: string
+          id?: string
+          reason: string
+          reviewed_at?: string | null
+          skywarn_cert_id?: string | null
+          skywarn_trained_on: string
+          status?: string
+          user_id: string
+          years_experience?: number
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          home_county?: string
+          id?: string
+          reason?: string
+          reviewed_at?: string | null
+          skywarn_cert_id?: string | null
+          skywarn_trained_on?: string
+          status?: string
+          user_id?: string
+          years_experience?: number
+        }
+        Relationships: []
+      }
       spotter_reports: {
         Row: {
           confirmed_count: number
