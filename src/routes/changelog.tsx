@@ -18,7 +18,7 @@ type StatusId =
   | "revamp" | "major" | "minor" | "patch" | "emergency"
   | "pre-release" | "pre-alpha" | "alpha" | "open-beta" | "closed-beta"
   | "rc" | "stable" | "lts" | "lts-patch" | "eol"
-  | "security" | "bug-fix" | "build-hotfix";
+  | "security" | "bug-fix" | "build-hotfix" | "lts-minor-addition";
 type Status = { id: StatusId; label: string; desc: string; cls: string };
 
 const STATUSES: Status[] = [
