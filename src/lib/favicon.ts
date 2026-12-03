@@ -9,6 +9,7 @@ const COLORS: Record<ThemeName, { dark: string; light: string }> = {
   noir:    { dark: "#FACC15", light: "#B45309" }, // gold
   aurora:  { dark: "#5EEAD4", light: "#0F766E" }, // teal
   og:      { dark: "#60A5FA", light: "#1D4ED8" }, // storm blue
+  christmas: { dark: "#F87171", light: "#B91C1C" },
   v1:      { dark: "#4FB3FF", light: "#1E88E5" },
   minimal: { dark: "#FAFAFA", light: "#0A0A0A" }, // monochrome inversion
 };

@@ -16,6 +16,7 @@ import { registerServiceWorker } from "../lib/register-sw";
 import { THEME_BOOT_SCRIPT, getTheme, getMode } from "../lib/theme";
 import { StatusBanner } from "../components/StatusBanner";
 import { HaileyChat } from "../components/HaileyChat";
+import { ChristmasBanner } from "../components/ChristmasBanner";
 import { HaileyOnboarding } from "@/components/HaileyOnboarding";
 
 
@@ -143,6 +144,7 @@ function RootComponent() {
 
     return (
     <QueryClientProvider client={queryClient}>
+      <ChristmasBanner />
       <StatusBanner />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <HaileyChat />

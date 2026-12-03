@@ -55,6 +55,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "4.2.0",
+    date: "Dec 3, 2026",
+    status: "lts-minor-addition",
+    title: "Holiday Season, v1 Throwback, & Spotter Verification",
+    bullets: [
+      "Christmas announcement banner with a live countdown to December 25.",
+      "New Christmas theme: pine green, candy-cane red, and warm gold.",
+      "New v1 Throwback theme brings back the original app look and drop logo.",
+      "Spotter verification applications with requirements, reviewed by staff in Command.",
+      "Command can delete spotter reports and see who sent them; reports auto-delete after 24 hours and when Hailey's action is applied.",
+    ],
+  },
+  {
     version: "4.1.0",
     date: "Dec 1, 2026",
     status: "lts-minor-addition",
