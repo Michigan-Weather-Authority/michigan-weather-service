@@ -9,6 +9,7 @@ const COLORS: Record<ThemeName, { dark: string; light: string }> = {
   noir:    { dark: "#FACC15", light: "#B45309" }, // gold
   aurora:  { dark: "#5EEAD4", light: "#0F766E" }, // teal
   og:      { dark: "#60A5FA", light: "#1D4ED8" }, // storm blue
+  v1:      { dark: "#4FB3FF", light: "#1E88E5" },
   minimal: { dark: "#FAFAFA", light: "#0A0A0A" }, // monochrome inversion
 };
 
@@ -52,7 +53,8 @@ function dataUrl(svg: string): string {
 export function updateFavicon(theme: ThemeName, mode: ThemeMode) {
   if (typeof document === "undefined") return;
   const color = COLORS[theme]?.[mode] ?? "#60A5FA";
-  const href = dataUrl(svgFor(theme, mode, color));
+  const isV1 = theme === "v1";
+  const href = isV1 ? "/favicon-v1.png" : dataUrl(svgFor(theme, mode, color));
 
   document
     .querySelectorAll<HTMLLinkElement>("link[rel~='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']")
@@ -61,7 +63,7 @@ export function updateFavicon(theme: ThemeName, mode: ThemeMode) {
   const add = (rel: string) => {
     const link = document.createElement("link");
     link.rel = rel;
-    link.type = "image/svg+xml";
+    link.type = isV1 ? "image/png" : "image/svg+xml";
     link.href = href;
     document.head.appendChild(link);
   };

@@ -1,4 +1,4 @@
-export type ThemeName = "miweather" | "lake" | "sunset" | "prism" | "noir" | "aurora" | "og" | "minimal";
+export type ThemeName = "miweather" | "lake" | "sunset" | "prism" | "noir" | "aurora" | "og" | "minimal" | "v1";
 export type ThemeMode = "dark" | "light";
 
 const THEME_KEY = "mwa-theme";
@@ -12,6 +12,7 @@ export const THEMES: { id: ThemeName; label: string; desc: string }[] = [
   { id: "noir", label: "Storm Noir", desc: "Black + gold editorial broadcast" },
   { id: "aurora", label: "Aurora Glass", desc: "Midnight glass with teal/violet aurora" },
   { id: "og", label: "OG Storm Blue", desc: "Original deep blue weather console" },
+  { id: "v1", label: "v1 Throwback", desc: "The original app look — bright sky blue, rounded and friendly" },
   { id: "minimal", label: "Minimal", desc: "Modern monochrome with Inter typography" },
 ];
 
@@ -20,7 +21,7 @@ export const MODES: { id: ThemeMode; label: string }[] = [
   { id: "light", label: "Light" },
 ];
 
-const VALID: ThemeName[] = ["miweather", "lake", "sunset", "prism", "noir", "aurora", "og", "minimal"];
+const VALID: ThemeName[] = ["miweather", "lake", "sunset", "prism", "noir", "aurora", "og", "minimal", "v1"];
 
 export function getTheme(): ThemeName {
   if (typeof window === "undefined") return "miweather";
@@ -58,7 +59,7 @@ export const THEME_BOOT_SCRIPT = `
     localStorage.setItem('${THEME_KEY}',t);
     localStorage.setItem('miweather-brand-introduced','1');
   }
-  if(['miweather','lake','sunset','prism','noir','aurora','og','minimal'].indexOf(t)===-1)t='miweather';
+  if(['miweather','lake','sunset','prism','noir','aurora','og','minimal','v1'].indexOf(t)===-1)t='miweather';
   var m=localStorage.getItem('${MODE_KEY}')||'dark';
   document.documentElement.setAttribute('data-theme',t);
   document.documentElement.setAttribute('data-mode',m);

@@ -770,3 +770,62 @@
   .weather-header nav > a { min-width: 36px; padding-inline: 4px; }
   .weather-header nav .mobile-menu-btn { min-width: 36px; }
 }
+
+
+/* ---------- v1 THROWBACK (original app look) ---------- */
+[data-theme="v1"] {
+  --radius: 1rem;
+  --background: oklch(0.20 0.05 245);
+  --foreground: oklch(0.98 0.005 230);
+  --card: oklch(0.25 0.06 245);
+  --card-foreground: oklch(0.98 0.005 230);
+  --popover: oklch(0.23 0.06 245);
+  --popover-foreground: oklch(0.98 0.005 230);
+  --primary: oklch(0.70 0.15 235);
+  --primary-foreground: oklch(0.15 0.04 245);
+  --secondary: oklch(0.28 0.06 245);
+  --secondary-foreground: oklch(0.98 0.005 230);
+  --muted: oklch(0.27 0.05 245);
+  --muted-foreground: oklch(0.78 0.03 235);
+  --accent: oklch(0.80 0.12 225);
+  --accent-foreground: oklch(0.15 0.04 245);
+  --destructive: oklch(0.63 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.80 0.12 225 / 0.22);
+  --input: oklch(0.28 0.06 245);
+  --ring: oklch(0.70 0.15 235);
+  --storm: oklch(0.25 0.06 245 / 0.9);
+  --storm-deep: oklch(0.16 0.05 245);
+  --body-bg: oklch(0.18 0.05 245);
+  --body-grad-1: radial-gradient(ellipse 70% 50% at 50% -10%, oklch(0.70 0.15 235 / 0.35), transparent 60%);
+  --body-grad-2: none;
+  --grid-color: transparent;
+  --glass-grad: linear-gradient(180deg, oklch(0.30 0.07 240 / 0.9), oklch(0.24 0.06 245 / 0.9));
+  --aurora-edge: none;
+  --brand-signal: transparent;
+}
+[data-theme="v1"][data-mode="light"] {
+  --background: oklch(0.97 0.015 230);
+  --foreground: oklch(0.22 0.05 245);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.05 245);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.05 245);
+  --primary: oklch(0.58 0.17 245);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.02 230);
+  --secondary-foreground: oklch(0.22 0.05 245);
+  --muted: oklch(0.94 0.02 230);
+  --muted-foreground: oklch(0.48 0.04 240);
+  --accent: oklch(0.58 0.17 245);
+  --accent-foreground: oklch(0.99 0 0);
+  --border: oklch(0.58 0.17 245 / 0.2);
+  --input: oklch(0.95 0.015 230);
+  --ring: oklch(0.58 0.17 245);
+  --body-bg: oklch(0.96 0.02 230);
+  --body-grad-1: none;
+  --glass-grad: linear-gradient(180deg, oklch(1 0 0), oklch(0.98 0.01 230));
+}
+.v1-only { display: none; }
+[data-theme="v1"] .v1-only { display: block; }
+[data-theme="v1"] .v1-hide { display: none; }

@@ -1,4 +1,5 @@
 import { CloudLightning } from "lucide-react";
+import v1Logo from "@/assets/miweather-v1-logo.png.asset.json";
 
 export function MiWeatherLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const isLg = size === "lg";
@@ -9,7 +10,8 @@ export function MiWeatherLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
       <div className={`miweather-mark relative flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground ${
         isLg ? "h-11 w-11" : isSm ? "h-7 w-7" : "h-9 w-9"
       }`}>
-        <CloudLightning aria-hidden="true" className={isLg ? "h-7 w-7" : isSm ? "h-5 w-5" : "h-6 w-6"} />
+        <CloudLightning aria-hidden="true" className={`v1-hide ${isLg ? "h-7 w-7" : isSm ? "h-5 w-5" : "h-6 w-6"}`} />
+        <img src={v1Logo.url} alt="" aria-hidden="true" className="v1-only absolute inset-0 h-full w-full rounded-lg object-cover" />
       </div>
       <div>
         <div className="flex items-center gap-1.5 leading-none">
