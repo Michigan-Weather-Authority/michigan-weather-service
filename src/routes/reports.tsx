@@ -78,6 +78,7 @@ function ReportsPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-display tracking-wide text-sm">{meta.label}</span>
                       {r.measurement && <Badge variant="outline" className="text-[10px]">{r.measurement}</Badge>}
+                      {r.reporter_verified && <Badge variant="outline" className="text-[10px]">✓ Verified Spotter</Badge>}
                       {r.status === "confirmed" && <Badge className="text-[10px] bg-emerald-500/20 text-emerald-300 border-emerald-500/40">Confirmed</Badge>}
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5">

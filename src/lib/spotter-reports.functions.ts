@@ -45,13 +45,18 @@ export const listReports = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin
       .from("spotter_reports")
-      .select("id, kind, measurement, lat, lon, location_label, notes, photo_url, status, confirmed_count, doubt_count, created_at")
+      .select("id, kind, measurement, lat, lon, location_label, notes, photo_url, status, confirmed_count, doubt_count, created_at, user_id")
       .order("created_at", { ascending: false })
       .limit(data?.limit ?? 50);
     if (data?.kind) q = q.eq("kind", data.kind);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    return (rows ?? []).map((r) => ({ ...r, lat: coarsen(r.lat)!, lon: coarsen(r.lon)! }));
+    const ids = [...new Set((rows ?? []).map((r) => r.user_id).filter(Boolean))];
+    const { data: apps } = ids.length
+      ? await supabaseAdmin.from("spotter_applications").select("user_id").eq("status", "approved").in("user_id", ids)
+      : { data: [] as { user_id: string }[] };
+    const ok = new Set((apps ?? []).map((a) => a.user_id));
+    return (rows ?? []).map(({ user_id, ...r }) => ({ ...r, reporter_verified: ok.has(user_id), lat: coarsen(r.lat)!, lon: coarsen(r.lon)! }));
   });
 
 export const createReport = createServerFn({ method: "POST" })
