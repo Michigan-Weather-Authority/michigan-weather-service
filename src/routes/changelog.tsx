@@ -55,6 +55,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "4.5.0",
+    date: "Dec 10, 2026",
+    status: "lts-minor-addition",
+    title: "Alert Map Filters & Mobile County Details",
+    bullets: [
+      "Filter the statewide map and alert list together by warnings, watches, advisories, marine products, or EAS and network broadcasts.",
+      "See live alert counts on every filter and search active alerts by product name, county, or marine area.",
+      "Tap or keyboard-select a county or marine zone to keep its alert details visible on mobile and desktop.",
+      "Added clear-search, clear-filter, and no-results recovery controls without changing alert data or refresh behavior.",
+    ],
+  },
+  {
     version: "4.4.0",
     date: "Dec 10, 2026",
     status: "lts-minor-addition",
