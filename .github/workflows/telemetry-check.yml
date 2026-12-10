@@ -1,0 +1,15 @@
+name: Telemetry Check
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check-feeds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Live App
+        run: curl -sf https://lovable.app > /dev/null
+      - name: Check NWS Michigan Alerts API
+        run: curl -sf -A "MIWeather-Monitor (greenhenry441@gmail.com)" "https://weather.gov" > /dev/null
