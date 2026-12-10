@@ -22,7 +22,8 @@
 ![Static Badge](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Static Badge](https://img.shields.io/badge/Contributions-Pre--Approval_Required-f97316?logo=github&logoColor=white)
 ![Static Badge](https://img.shields.io/badge/Ski_Hub-Michigan_Resorts-6366f1?logo=alpine&logoColor=white)
-
+![GitHub repo size](https://img.shields.io/github/repo-size/Michigan-Weather-Authority/michigan-weather-service)
+![Github Prof Views](https://komarev.com/ghpvc/?username=404henryyynotfound)
 
 </div>
 
