@@ -1,13 +1,7 @@
-<div align="center">
-
-<img src="https://lovable.app" alt="MIWeather Logo" width="110" />
-
 # MIWeather
 
 **Live weather intelligence, hyper-local alerts, and specialized storm tools for every community in Michigan.**  
 *Powered by **Michigan Weather Authority** · 1,176 Michigan ZIP codes indexed*
-
-[![Launch Live App](https://shields.io)](https://miweatherapp.lovable.app)
 
 <br />
 
@@ -15,6 +9,20 @@
 ![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main)
 ![GitHub last commit](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main))
 ![GitHub License](https://img.shields.io/github/license/Michigan-Weather-Authority/michigan-weather-service)
+![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmiweather.instatus.com%2Fsummary.json&query=%24.page.status&label=Status)
+![GitHub top language](https://img.shields.io/github/languages/top/Michigan-Weather-Authority/michigan-weather-service)
+![Static Badge](https://img.shields.io/badge/AI_Assistant-Hailey_(Gemini)-8e75b2?logo=googlegemini&logoColor=white)
+![Static Badge](https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb)
+![Static Badge](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?logo=tailwindcss&logoColor=white)
+![Static Badge](https://img.shields.io/badge/PWA-Offline_Ready-16a34a?logo=pwa&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Built_with-Lovable-ff4d6d?logo=lovable&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Coverage-1%2C176_MI_ZIPs-0d9488?logo=googlemaps&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Telemetry-NWS_%252B_Open--Meteo-1d4ed8?logo=icloud&logoColor=white)
+![Static Badge](https://img.shields.io/badge/TanStack_Start-v1-ff4154?logo=reactquery&logoColor=white)
+![Static Badge](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Contributions-Pre--Approval_Required-f97316?logo=github&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Ski_Hub-Michigan_Resorts-6366f1?logo=alpine&logoColor=white)
+
 
 </div>
 
