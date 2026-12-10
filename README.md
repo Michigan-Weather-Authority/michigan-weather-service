@@ -14,7 +14,7 @@
 <!-- Live Repo & Traffic Stats -->
 ![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main)
 ![GitHub last commit](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main))
-![GitHub License](![GitHub License](https://img.shields.io/github/license/Michigan-Weather-Authority/michigan-weather-service)
+![GitHub License](https://img.shields.io/github/license/Michigan-Weather-Authority/michigan-weather-service)
 
 </div>
 
