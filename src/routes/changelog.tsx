@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/changelog")({
   head: () => ({
@@ -53,9 +54,18 @@ type Entry = {
   bullets: string[];
 };
 
+type Entry = {
+  version: string;
+  date: string;
+  status: StatusId;
+  title: string;
+  description?: string; // Optional short summary
+  bullets: string[];
+};
+
 const ENTRIES: Entry[] = [
-  {
-    version: "5.0.0 RC-B",
+    {
+    version: "5.0.0 RC-A",
     date: "Dec 10, 2026",
     status: "rc",
     title: "Last Update of 2026!",
@@ -70,6 +80,7 @@ const ENTRIES: Entry[] = [
       "Improved empty results with a clear filters action and guidance for first time favorites.",
       "New Ski and Winter Sports hub with 15 Michigan Resorts across the UP and Lower Peninsula.",
       "Search by resort or city, filter by region, and compare preview base depths, 24-hour snowfall, open runs, lifts, surface conditions and snow making windows.",
+      "Changelog now has description property.",
     ],
   },
   {
@@ -420,17 +431,38 @@ function ChangelogPage() {
         </section>
 
         <ol className="space-y-14">
-          {ENTRIES.map((e) => {
-            const status = effectiveStatus(e, now);
-            return (
-            <li key={e.version} className="grid md:grid-cols-[160px_1fr] gap-6 md:gap-10">
-              <div className="md:text-right">
-                <div className="font-display text-3xl text-foreground">v{e.version}</div>
-                <div className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground font-mono mt-1">{e.date}</div>
-                <div className="mt-3">
-                  <StatusChip id={status} />
+                        <details
+                className="glass aurora-border rounded-lg p-6 group transition-all"
+                open={e.version === ENTRIES[0]?.version}
+              >
+                <summary className="cursor-pointer list-none flex items-start justify-between gap-4 select-none">
+                  <div>
+                    <h2 className="font-display text-2xl group-hover:text-accent transition-colors">
+                      {e.title}
+                    </h2>
+                    {e.description && (
+                      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                        {e.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="p-1 rounded-md text-muted-foreground group-hover:text-foreground shrink-0 mt-1">
+                    <ChevronDown className="w-5 h-5 transition-transform duration-200 group-open:rotate-180" />
+                  </div>
+                </summary>
+
+                <div className="mt-5 pt-4 border-t border-border/50">
+                  <ul className="space-y-2 text-sm text-foreground/85">
+                    {e.bullets.map((b, i) => (
+                      <li key={i} className="flex gap-3">
+                        <span className="text-accent mt-1.5 w-1 h-1 rounded-full bg-accent shrink-0" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              </details>
+          
               <article className="glass aurora-border rounded-lg p-6">
                 <h2 className="font-display text-2xl mb-3">{e.title}</h2>
                 <ul className="space-y-2 text-sm text-foreground/85">
