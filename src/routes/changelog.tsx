@@ -58,8 +58,9 @@ const ENTRIES: Entry[] = [
     {
     version: "5.0.0 RC-A",
     date: "Dec 10, 2026",
-    status: "rc",
+    status: "major",
     title: "Last Update of 2026!",
+    description: "This will be the last update of 2026. More to come in January!",
     bullets: [
       "Filter the statewide map and alert list together by warnings, watches, advisories, marine products, or EAS and network broadcasts.",
       "See live alert counts on every filter and search active alerts by product name, county, or marine area.",
@@ -72,6 +73,7 @@ const ENTRIES: Entry[] = [
       "New Ski and Winter Sports hub with 15 Michigan Resorts across the UP and Lower Peninsula.",
       "Search by resort or city, filter by region, and compare preview base depths, 24-hour snowfall, open runs, lifts, surface conditions and snow making windows.",
       "Changelog now has description property.",
+      "Changelog now has dropdown.",
     ],
   },
   {
