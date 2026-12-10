@@ -12,24 +12,12 @@
 <br />
 
 <!-- Live Repo & Traffic Stats -->
-![Hits](https://seeyoufarm.com)
+![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main)
+![GitHub release (latest by date)](https://shields.io)
 ![GitHub last commit](https://shields.io)
 ![GitHub commit activity](https://shields.io)
 ![GitHub repo size](https://shields.io)
 ![GitHub issues](https://shields.io)
-![GitHub stars](https://shields.io)
-
-<!-- Tech Stack & Platform Badges -->
-![React 19](https://shields.io)
-![TanStack Start](https://shields.io)
-![TypeScript](https://shields.io)
-![Tailwind CSS v4](https://shields.io)
-![Vite 7](https://shields.io)
-![Google Gemini](https://shields.io)
-![NWS + Open-Meteo](https://shields.io)
-![PWA Ready](https://shields.io)
-![Built with Lovable](https://shields.io)
-![License](https://shields.io)
 
 </div>
 
