@@ -55,40 +55,21 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
-    version: "4.5.0",
+    version: "5.0.0 RC-B",
     date: "Dec 10, 2026",
-    status: "lts-minor-addition",
-    title: "Alert Map Filters & Mobile County Details",
+    status: "rc",
+    title: "Last Update of 2026!",
     bullets: [
       "Filter the statewide map and alert list together by warnings, watches, advisories, marine products, or EAS and network broadcasts.",
       "See live alert counts on every filter and search active alerts by product name, county, or marine area.",
       "Tap or keyboard-select a county or marine zone to keep its alert details visible on mobile and desktop.",
       "Added clear-search, clear-filter, and no-results recovery controls without changing alert data or refresh behavior.",
-    ],
-  },
-  {
-    version: "4.4.0",
-    date: "Dec 10, 2026",
-    status: "lts-minor-addition",
-    title: "Ski Hub Favorites & Resort Sorting",
-    bullets: [
-      "Save favorite ski resorts with the new star button; favorites stay on this device between visits.",
-      "Use the Favorites filter to build a personal shortlist of Michigan ski areas.",
-      "Sort resorts by freshest snow, deepest base, highest share of open runs, or name A–Z.",
-      "Improved empty results with a clear-filters action and guidance for first-time favorites.",
-    ],
-  },
-  {
-    version: "4.3.0",
-    date: "Dec 10, 2026",
-    status: "lts-minor-addition",
-    title: "Michigan Ski & Winter Sports Hub",
-    bullets: [
-      "New Ski & Winter Sports Hub with 15 Michigan resorts across the Upper Peninsula and Lower Peninsula.",
-      "Search by resort or city, filter by region, and compare preview base depths, 24-hour snowfall, open runs, lifts, surface conditions, and snowmaking windows.",
-      "Fresh powder highlights, Nordic and terrain-park details, wet-bulb snowmaking guidance, and official resort links for current conditions.",
-      "Added Ski Hub shortcuts to the desktop navigation, mobile menu, and homepage Explore grid.",
-      "Preview resort figures are clearly labeled as sample data until live resort operations feeds are connected.",
+      "Save favorite ski resorts with the new star button; favorites stay on your device between visits.",
+      "Use Favorites filter to build a personal shortlist of favorite Michigan ski areas.",
+      "Sort resorts by freshest snow, deepest base, highest share of open runs, or name A-Z."
+      "Improved empty results with a clear filters action and guidance for first time favorites.",
+      "New Ski and Winter Sports hub with 15 Michigan Resorts across the UP and Lower Peninsula.",
+      "Search by resort or city, filter by region, and compare preview base depths, 24-hour snowfall, open runs, lifts, surface conditions and snow making windows.",
     ],
   },
   {
