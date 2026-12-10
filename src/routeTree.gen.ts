@@ -35,6 +35,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SatelliteRouteImport } from './routes/satellite'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SnowRouteImport } from './routes/snow'
+import { Route as SnowReportRouteImport } from './routes/snow-report'
 import { Route as SpotterRouteImport } from './routes/spotter'
 import { Route as StormReportsRouteImport } from './routes/storm-reports'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -180,6 +181,11 @@ const SnowRoute = SnowRouteImport.update({
   path: '/snow',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SnowReportRoute = SnowReportRouteImport.update({
+  id: '/snow-report',
+  path: '/snow-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpotterRoute = SpotterRouteImport.update({
   id: '/spotter',
   path: '/spotter',
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/satellite': typeof SatelliteRoute
   '/settings': typeof SettingsRoute
   '/snow': typeof SnowRoute
+  '/snow-report': typeof SnowReportRoute
   '/spotter': typeof SpotterRoute
   '/storm-reports': typeof StormReportsRoute
   '/terms': typeof TermsRoute
@@ -324,6 +331,7 @@ export interface FileRoutesByTo {
   '/satellite': typeof SatelliteRoute
   '/settings': typeof SettingsRoute
   '/snow': typeof SnowRoute
+  '/snow-report': typeof SnowReportRoute
   '/spotter': typeof SpotterRoute
   '/storm-reports': typeof StormReportsRoute
   '/terms': typeof TermsRoute
@@ -367,6 +375,7 @@ export interface FileRoutesById {
   '/satellite': typeof SatelliteRoute
   '/settings': typeof SettingsRoute
   '/snow': typeof SnowRoute
+  '/snow-report': typeof SnowReportRoute
   '/spotter': typeof SpotterRoute
   '/storm-reports': typeof StormReportsRoute
   '/terms': typeof TermsRoute
@@ -411,6 +420,7 @@ export interface FileRouteTypes {
     | '/satellite'
     | '/settings'
     | '/snow'
+    | '/snow-report'
     | '/spotter'
     | '/storm-reports'
     | '/terms'
@@ -453,6 +463,7 @@ export interface FileRouteTypes {
     | '/satellite'
     | '/settings'
     | '/snow'
+    | '/snow-report'
     | '/spotter'
     | '/storm-reports'
     | '/terms'
@@ -495,6 +506,7 @@ export interface FileRouteTypes {
     | '/satellite'
     | '/settings'
     | '/snow'
+    | '/snow-report'
     | '/spotter'
     | '/storm-reports'
     | '/terms'
@@ -538,6 +550,7 @@ export interface RootRouteChildren {
   SatelliteRoute: typeof SatelliteRoute
   SettingsRoute: typeof SettingsRoute
   SnowRoute: typeof SnowRoute
+  SnowReportRoute: typeof SnowReportRoute
   SpotterRoute: typeof SpotterRoute
   StormReportsRoute: typeof StormReportsRoute
   TermsRoute: typeof TermsRoute
@@ -737,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SnowRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/snow-report': {
+      id: '/snow-report'
+      path: '/snow-report'
+      fullPath: '/snow-report'
+      preLoaderRoute: typeof SnowReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/spotter': {
       id: '/spotter'
       path: '/spotter'
@@ -876,6 +896,7 @@ const rootRouteChildren: RootRouteChildren = {
   SatelliteRoute: SatelliteRoute,
   SettingsRoute: SettingsRoute,
   SnowRoute: SnowRoute,
+  SnowReportRoute: SnowReportRoute,
   SpotterRoute: SpotterRoute,
   StormReportsRoute: StormReportsRoute,
   TermsRoute: TermsRoute,

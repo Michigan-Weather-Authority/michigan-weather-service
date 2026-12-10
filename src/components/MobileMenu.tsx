@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Sun, AlertTriangle, FileText, Eye, Radio, Smartphone, Settings2, Camera, ScrollText, Waves, CloudSnow } from "lucide-react";
+import { Menu, Sun, AlertTriangle, FileText, Eye, Radio, Smartphone, Settings2, Camera, ScrollText, Waves, CloudSnow, Mountain } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const LINKS = [
@@ -10,6 +10,7 @@ const LINKS = [
   { to: "/tools", label: "Weather tools", Icon: Radio },
   { to: "/great-lakes", label: "Great Lakes", Icon: Waves },
   { to: "/snow", label: "Snow day", Icon: CloudSnow },
+  { to: "/snow-report", label: "Ski & Snow", Icon: Mountain },
   { to: "/reports", label: "Spotter reports", Icon: Camera },
   { to: "/mobile", label: "iOS + Android", Icon: Smartphone },
   { to: "/settings", label: "Settings", Icon: Settings2 },

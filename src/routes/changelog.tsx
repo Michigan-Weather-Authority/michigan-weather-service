@@ -55,6 +55,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "4.3.0",
+    date: "Dec 10, 2026",
+    status: "lts-minor-addition",
+    title: "Michigan Ski & Winter Sports Hub",
+    bullets: [
+      "New Ski & Winter Sports Hub with 15 Michigan resorts across the Upper Peninsula and Lower Peninsula.",
+      "Search by resort or city, filter by region, and compare preview base depths, 24-hour snowfall, open runs, lifts, surface conditions, and snowmaking windows.",
+      "Fresh powder highlights, Nordic and terrain-park details, wet-bulb snowmaking guidance, and official resort links for current conditions.",
+      "Added Ski Hub shortcuts to the desktop navigation, mobile menu, and homepage Explore grid.",
+      "Preview resort figures are clearly labeled as sample data until live resort operations feeds are connected.",
+    ],
+  },
+  {
     version: "4.2.0",
     date: "Dec 3, 2026",
     status: "lts-minor-addition",

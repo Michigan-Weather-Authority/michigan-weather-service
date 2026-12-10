@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, MapPin, Radio, RefreshCw, Search, Wind, Droplets,
   Thermometer, Sunrise, Eye, Gauge, Megaphone, ListOrdered,
-  Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud, Bell, BellOff, ShieldAlert, Smartphone, Settings2,
+  Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud, Bell, BellOff, ShieldAlert, Smartphone, Settings2, Mountain,
 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
@@ -395,6 +395,7 @@ function HomePage() {
         <Link to="/satellite"><Eye /> Satellite</Link>
         <Link to="/great-lakes"><Droplets /> Great Lakes</Link>
         <Link to="/snow"><Cloud /> Snow day</Link>
+        <Link to="/snow-report"><Mountain /> Ski hub</Link>
         <Link to="/tools"><Radio /> Weather tools</Link>
         <Link to="/mobile"><Smartphone /> iOS + Android</Link>
         <Link to="/settings"><Settings2 /> Settings</Link>
@@ -527,6 +528,7 @@ function HomePage() {
               <div className="grid grid-cols-2 gap-2">
                 <ToolCard to="/great-lakes" icon={Droplets} label="Great Lakes" blurb="Marine conditions." />
                 <ToolCard to="/snow" icon={Cloud} label="Snow day" blurb="School closure estimate." />
+                <ToolCard to="/snow-report" icon={Mountain} label="Ski Hub" blurb="Base depth & powder." badge="New" />
                 <ToolCard to="/alerts-map"    icon={AlertTriangle}    label="Alerts Map"     blurb="Counties shaded live." badge="Live" />
                 <ToolCard to="/outlook"       icon={Cloud}            label="Severe Outlook" blurb="SPC Days 1–8." />
                 <ToolCard to="/lightning"     icon={Activity}         label="Lightning"      blurb="Real-time strikes." badge="Live" />
