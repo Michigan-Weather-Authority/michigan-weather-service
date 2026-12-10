@@ -38,6 +38,8 @@
 ![Static Badge](https://img.shields.io/badge/Package_Manager-Bun-fbf0df?logo=bun&logoColor=white)
 ![Static Badge](https://img.shields.io/badge/Code_Style-ESLint_Prettier-4b32c3?logo=eslint&logoColor=white)
 ![Static Badge](https://img.shields.io/badge/Notifications-Web_Push_Quiet_Hours-8b5cf6?logo=firebase&logoColor=yellow)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/Michigan-Weather-Authority/michigan-weather-service/pr-gate.yml?logo=github&label=PR%20Gate)
+
 
 
 
