@@ -77,7 +77,7 @@ function AlertsMapPage() {
   const filterCounts = Object.fromEntries(
     ALERT_MAP_FILTERS.map((item) => [
       item.id,
-      allAlerts.filter((alert) => matchesAlertMapFilter(alert, item.id)).length,
+      allAlerts.filter((alert) => matchesAlertMapFilter({ ...alert, event: alert.title }, item.id)).length,
     ]),
   ) as Record<AlertMapFilter, number>;
 
