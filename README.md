@@ -6,6 +6,7 @@
 <br />
 
 <!-- Live Repo & Traffic Stats -->
+<img src="https://img.shields.io/github/actions/workflow/status/Michigan-Weather-Authority/michigan-weather-service/build.yml?logo=github&label=BUILD%20STATUS" alt="Build Status" height="50" />
 ![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main)
 ![GitHub last commit](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main))
 ![GitHub License](https://img.shields.io/github/license/Michigan-Weather-Authority/michigan-weather-service)
