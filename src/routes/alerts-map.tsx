@@ -81,7 +81,9 @@ function AlertsMapPage() {
     ]),
   ) as Record<AlertMapFilter, number>;
 
-  const visibleAlerts = allAlerts.filter((alert) => matchesAlertControls(alert, filter, query));
+const visibleAlerts = allAlerts.filter((alert) =>
+  matchesAlertControls({ ...alert, event: alert.title }, filter, query),
+);
   const countyData = allCountyData.filter((alert) =>
     matchesAlertControls({ event: alert.event, areas: alert.county }, filter, query),
   );
