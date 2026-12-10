@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   Search,
   Snowflake,
   Sparkles,
+  Star,
   Thermometer,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,9 @@ export const Route = createFileRoute("/snow-report")({
 });
 
 type ResortRegion = "all" | "up" | "north-lp" | "south-lp";
+type ResortSort = "featured" | "fresh" | "base" | "runs" | "name";
+
+const FAVORITES_STORAGE_KEY = "miweather_ski_favorites_v1";
 
 type SkiResort = {
   id: string;
@@ -89,15 +93,44 @@ const REGIONS: Array<{ id: ResortRegion; label: string }> = [
 function SnowReportPage() {
   const [regionFilter, setRegionFilter] = useState<ResortRegion>("all");
   const [query, setQuery] = useState("");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<ResortSort>("featured");
+
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) ?? "[]");
+      if (Array.isArray(stored)) {
+        setFavorites(stored.filter((id): id is string => typeof id === "string" && RESORTS.some((resort) => resort.id === id)));
+      }
+    } catch {
+      localStorage.removeItem(FAVORITES_STORAGE_KEY);
+    }
+  }, []);
+
+  const toggleFavorite = (resortId: string) => {
+    setFavorites((current) => {
+      const next = current.includes(resortId) ? current.filter((id) => id !== resortId) : [...current, resortId];
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   const filteredResorts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return RESORTS.filter((resort) => {
       const matchesRegion = regionFilter === "all" || resort.region === regionFilter;
       const matchesQuery = !normalizedQuery || `${resort.name} ${resort.city}`.toLowerCase().includes(normalizedQuery);
-      return matchesRegion && matchesQuery;
+      const matchesFavorites = !favoritesOnly || favorites.includes(resort.id);
+      return matchesRegion && matchesQuery && matchesFavorites;
+    }).sort((a, b) => {
+      if (sortBy === "fresh") return b.past24HrInches - a.past24HrInches || b.baseDepthInches - a.baseDepthInches;
+      if (sortBy === "base") return b.baseDepthInches - a.baseDepthInches;
+      if (sortBy === "runs") return b.openRuns / b.totalRuns - a.openRuns / a.totalRuns;
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      return 0;
     });
-  }, [query, regionFilter]);
+  }, [favorites, favoritesOnly, query, regionFilter, sortBy]);
 
   const powderResorts = useMemo(
     () => RESORTS.filter((resort) => resort.past24HrInches >= 4).sort((a, b) => b.past24HrInches - a.past24HrInches),
@@ -195,17 +228,42 @@ function SnowReportPage() {
                 {region.label}
               </Button>
             ))}
+            <Button
+              type="button"
+              variant={favoritesOnly ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setFavoritesOnly((current) => !current)}
+              className="h-9 text-xs"
+              aria-pressed={favoritesOnly}
+            >
+              <Star className={favoritesOnly ? "fill-current" : undefined} /> Favorites ({favorites.length})
+            </Button>
           </div>
-          <div className="relative w-full xl:w-72">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              aria-label="Search resorts or cities"
-              placeholder="Search resort or city…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              className="h-10 rounded-xl pl-9 text-sm"
-            />
+          <div className="flex w-full flex-col gap-2 sm:flex-row xl:w-auto">
+            <label className="sr-only" htmlFor="resort-sort">Sort resorts</label>
+            <select
+              id="resort-sort"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as ResortSort)}
+              className="h-10 rounded-xl border border-border bg-background px-3 text-xs text-foreground"
+            >
+              <option value="featured">Featured order</option>
+              <option value="fresh">Freshest snow</option>
+              <option value="base">Deepest base</option>
+              <option value="runs">Most open runs</option>
+              <option value="name">Resort name A–Z</option>
+            </select>
+            <div className="relative w-full xl:w-64">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="search"
+                aria-label="Search resorts or cities"
+                placeholder="Search resort or city…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="h-10 rounded-xl pl-9 text-sm"
+              />
+            </div>
           </div>
         </section>
 
@@ -220,9 +278,21 @@ function SnowReportPage() {
                       <h2 className="font-display text-xl">{resort.name}</h2>
                       <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {resort.city}, Michigan</p>
                     </div>
-                    <Badge variant="outline" className="shrink-0 text-[10px] uppercase">
-                      {resort.region === "up" ? "U.P." : resort.region === "north-lp" ? "North LP" : "South LP"}
-                    </Badge>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(resort.id)}
+                        aria-label={`${favorites.includes(resort.id) ? "Remove" : "Add"} ${resort.name} ${favorites.includes(resort.id) ? "from" : "to"} favorites`}
+                        aria-pressed={favorites.includes(resort.id)}
+                        title={favorites.includes(resort.id) ? "Remove from favorites" : "Save as favorite"}
+                        className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-accent aria-pressed:text-accent"
+                      >
+                        <Star className={`h-4 w-4 ${favorites.includes(resort.id) ? "fill-current" : ""}`} />
+                      </button>
+                      <Badge variant="outline" className="text-[10px] uppercase">
+                        {resort.region === "up" ? "U.P." : resort.region === "north-lp" ? "North LP" : "South LP"}
+                      </Badge>
+                    </div>
                   </div>
 
                   <div className="my-4 grid grid-cols-2 gap-2 rounded-xl border border-border/60 bg-muted/30 p-3 text-center">
@@ -267,8 +337,8 @@ function SnowReportPage() {
         {filteredResorts.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
             <Mountain className="mx-auto mb-3 h-8 w-8 text-accent" />
-            <p>No ski areas match that search.</p>
-            <Button variant="outline" className="mt-4" onClick={() => { setQuery(""); setRegionFilter("all"); }}>Clear filters</Button>
+            <p>{favoritesOnly && favorites.length === 0 ? "No favorite resorts yet. Select a resort's star to save it here." : "No ski areas match those filters."}</p>
+            <Button variant="outline" className="mt-4" onClick={() => { setQuery(""); setRegionFilter("all"); setFavoritesOnly(false); }}>Clear filters</Button>
           </div>
         )}
       </main>

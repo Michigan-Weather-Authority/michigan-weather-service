@@ -55,6 +55,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "4.4.0",
+    date: "Dec 10, 2026",
+    status: "lts-minor-addition",
+    title: "Ski Hub Favorites & Resort Sorting",
+    bullets: [
+      "Save favorite ski resorts with the new star button; favorites stay on this device between visits.",
+      "Use the Favorites filter to build a personal shortlist of Michigan ski areas.",
+      "Sort resorts by freshest snow, deepest base, highest share of open runs, or name A–Z.",
+      "Improved empty results with a clear-filters action and guidance for first-time favorites.",
+    ],
+  },
+  {
     version: "4.3.0",
     date: "Dec 10, 2026",
     status: "lts-minor-addition",
