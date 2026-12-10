@@ -24,6 +24,21 @@
 ![Static Badge](https://img.shields.io/badge/Ski_Hub-Michigan_Resorts-6366f1?logo=alpine&logoColor=white)
 ![GitHub repo size](https://img.shields.io/github/repo-size/Michigan-Weather-Authority/michigan-weather-service)
 ![Github Prof Views](https://komarev.com/ghpvc/?username=404henryyynotfound)
+![Static Badge](https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Branding-All_Rights_Reserved-1e293b?logo=creativecommons&logoColor=white)
+![GitHub language count](https://img.shields.io/github/languages/count/Michigan-Weather-Authority/michigan-weather-service)
+![GitHub Pull Requests](https://img.shields.io/github/issues-pr/Michigan-Weather-Authority/michigan-weather-service)
+![GitHub Issues](https://img.shields.io/github/issues/Michigan-Weather-Authority/michigan-weather-service)
+![GitHub Issues](https://img.shields.io/github/issues-closed/Michigan-Weather-Authority/michigan-weather-service)
+![Static Badge](https://img.shields.io/badge/Security-Private_Reporting-dc2626?logo=githubsponsors&logoColor=white)
+![Static Badge](https://img.shields.io/badge/iOS_Android-Coming_Soon-f59e0b?logo=apple&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Database-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
+![Static Badge](https://img.shields.io/badge/ORM-Drizzle-c5f74f?logo=drizzle&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Package_Manager-Bun-fbf0df?logo=bun&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Code_Style-ESLint_Prettier-4b32c3?logo=eslint&logoColor=white)
+![Static Badge](https://img.shields.io/badge/Notifications-Web_Push_Quiet_Hours-8b5cf6?logo=firebase&logoColor=yellow)
+
+
 
 </div>
 
