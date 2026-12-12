@@ -55,6 +55,17 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+  {
+    version: "5.0.0 RC-B",
+    date: "Dec 12, 2026",
+    status: "bug-fix",
+    title: "Last Last Update of 2026",
+    description: "Now we mean it!",
+    bullets: [
+      "Fixed role insight buttons and Edit being blocked by an overlapping empty section on the homepage.",
+      "Verified signed-in insight switching and role preference editing on desktop and mobile without changing weather data.",
+    ],
+  },
     {
     version: "5.0.0 RC-A",
     date: "Dec 10, 2026",
