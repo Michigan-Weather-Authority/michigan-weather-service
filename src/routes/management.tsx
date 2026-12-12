@@ -18,6 +18,7 @@ import {
   toggleStatusUpdate,
   deleteStatusUpdate,
 } from "@/lib/management.functions";
+import { BetaApplicationsReview } from "@/components/BetaApplicationsReview";
 
 export const Route = createFileRoute("/management")({
   ssr: false,
@@ -174,6 +175,10 @@ function ManagementPage() {
         </div>
 
         {/* Existing Updates */}
+        {/* CBT Testing & Beta Applications Queue */}
+<div className="pt-6 border-t border-border">
+  <BetaApplicationsReview />
+</div>
         <div className="space-y-3">
           <h2 className="text-sm font-bold">Active Broadcast Banners</h2>
           {updatesQ.data?.map((u: any) => (
