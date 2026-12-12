@@ -6,16 +6,13 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Key,
-  Sparkles,
   ArrowLeft,
-  HelpCircle,
-  Send,
   Lock,
   Unlock,
   Award,
-  ChevronRight,
-  ExternalLink,
+  Sparkles,
+  Tag,
+  Filter,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -28,13 +25,13 @@ export const Route = createFileRoute("/beta")({
       {
         name: "description",
         content:
-          "Apply for MIWeather Alpha, Closed, and Public Beta testing. Become a Certified Build Tester (CBT) to preview upcoming releases.",
+          "Apply for targeted MIWeather Pre-Alpha, Alpha, Closed, and Public Beta feature tracks. Certified Build Tester (CBT) qualifications.",
       },
       { property: "og:title", content: "Beta Program & CBT Testing · MIWeather" },
       {
         property: "og:description",
         content:
-          "Join the MIWeather preview testing programs and earn Certified Build Tester status.",
+          "Select targeted Michigan Weather Authority test tracks, verify qualifications, and unlock preview builds.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -43,7 +40,67 @@ export const Route = createFileRoute("/beta")({
   component: BetaPage,
 });
 
-type ProgramTier = "public" | "closed" | "alpha";
+export type BetaChannel = "pre-alpha" | "alpha" | "closed" | "public";
+
+export interface BetaTrack {
+  id: string;
+  title: string;
+  description: string;
+  channel: BetaChannel;
+  tags: string[];
+  status: "open" | "invite-only" | "full";
+  minCbtScore?: number;
+}
+
+export const ACTIVE_BETAS: BetaTrack[] = [
+  {
+    id: "lake-effect-radar-v2",
+    title: "Lake-Effect Radar 2.0 & Band Tracking",
+    description:
+      "High-resolution snow squall vectoring and lake-effect band inland penetration prediction models along Lake Michigan and Lake Superior.",
+    channel: "pre-alpha",
+    tags: ["Radar", "Lake-Effect", "Winter-Sports", "Experimental"],
+    status: "invite-only",
+    minCbtScore: 100,
+  },
+  {
+    id: "hailey-voice-briefings",
+    title: "Hailey AI Voice Daily Weather Briefings",
+    description:
+      "Interactive audio voice summaries tailored to your active Michigan county, school commutes, and morning road freeze risks.",
+    channel: "alpha",
+    tags: ["AI", "Hailey", "Audio", "Personalization"],
+    status: "open",
+    minCbtScore: 100,
+  },
+  {
+    id: "marine-buoy-telemetry",
+    title: "Great Lakes Buoy & Wave Height Live Mesh",
+    description:
+      "Direct NOAA/GLERL marine station telemetry integration, wave swell vectoring, and gale surge warning overlays.",
+    channel: "closed",
+    tags: ["Marine", "Great Lakes", "Telemetry"],
+    status: "open",
+  },
+  {
+    id: "pwa-background-eas",
+    title: "Offline PWA & Background EAS Alerts",
+    description:
+      "Push notification reliability testing and offline cache persistence when cellular signal degrades along rural Michigan corridors.",
+    channel: "public",
+    tags: ["PWA", "EAS", "Notifications", "Mobile"],
+    status: "open",
+  },
+  {
+    id: "spotter-photo-radar-sync",
+    title: "Spotter Ground Truth Photo Sync",
+    description:
+      "Synchronizing SKYWARN spotter hail/damage photo uploads directly to concurrent radar scans for faster triage.",
+    channel: "closed",
+    tags: ["Spotter", "Radar", "Photos"],
+    status: "open",
+  },
+];
 
 interface TestQuestion {
   id: string;
@@ -110,10 +167,42 @@ const CBT_QUESTIONS: TestQuestion[] = [
   },
 ];
 
+function ChannelBadge({ channel }: { channel: BetaChannel }) {
+  const styles: Record<BetaChannel, { label: string; badge: string }> = {
+    "pre-alpha": {
+      label: "Pre-Alpha",
+      badge: "bg-red-500/20 text-red-400 border-red-500/30",
+    },
+    alpha: {
+      label: "Alpha",
+      badge: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+    },
+    closed: {
+      label: "Closed Beta",
+      badge: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    },
+    public: {
+      label: "Public Beta",
+      badge: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    },
+  };
+
+  const current = styles[channel];
+  return (
+    <span className={`text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full border ${current.badge}`}>
+      {current.label}
+    </span>
+  );
+}
+
 function BetaPage() {
   const [session, setSession] = useState<any>(null);
   const [accountAgeDays, setAccountAgeDays] = useState<number | null>(null);
-  const [selectedProgram, setSelectedProgram] = useState<ProgramTier>("public");
+
+  // Selected Beta Program Track
+  const [selectedBetaId, setSelectedBetaId] = useState<string>(ACTIVE_BETAS[0].id);
+  const [channelFilter, setChannelFilter] = useState<"all" | BetaChannel>("all");
+
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [motivation, setMotivation] = useState("");
   const [deviceInfo, setDeviceInfo] = useState("");
@@ -130,62 +219,62 @@ function BetaPage() {
       setSession(current);
 
       if (current?.user?.created_at) {
-        const createdTime = new Date(current.user.created_at).getTime();
-        const now = Date.now();
-        const diffDays = Math.floor((now - createdTime) / (1000 * 60 * 60 * 24));
+        const createdDate = new Date(current.user.created_at);
+        const diffMs = Date.now() - createdDate.getTime();
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
         setAccountAgeDays(diffDays);
       }
     });
 
-    // Check if tester has saved unlock
-    const savedUnlock = localStorage.getItem("miweather_beta_passcode_active");
-    if (savedUnlock) {
+    const activePasscode = localStorage.getItem("miweather_beta_passcode_active");
+    if (activePasscode) {
       setIsUnlocked(true);
+      setPasscode(activePasscode);
     }
   }, []);
 
   const isOldEnough = (accountAgeDays ?? 0) >= 30;
-
-  const handleAnswerSelect = (questionId: string, optionIndex: number) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
-  };
+  const activeBeta = ACTIVE_BETAS.find((b) => b.id === selectedBetaId) || ACTIVE_BETAS[0];
 
   const handlePasscodeUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    const normalized = passcode.trim().toUpperCase();
-    if (!normalized) return;
-
-    // Accepts common staff beta codes or standard formats
-    if (
-      normalized.startsWith("MIW-") ||
-      normalized === "MIWEATHER-ALPHA" ||
-      normalized === "BETA-2026"
-    ) {
-      setIsUnlocked(true);
-      localStorage.setItem("miweather_beta_passcode_active", normalized);
-      toast.success("Beta Passcode verified! Preview builds unlocked.");
-    } else {
-      toast.error("Invalid passcode. Enter the code emailed by MIWeather Staff.");
+    const clean = passcode.trim().toUpperCase();
+    if (!clean.startsWith("MIW-")) {
+      toast.error("Invalid passcode format. Tester passcodes start with MIW-");
+      return;
     }
+    localStorage.setItem("miweather_beta_passcode_active", clean);
+    setIsUnlocked(true);
+    toast.success(`Passcode ${clean} activated! Early tester flags enabled.`);
+  };
+
+  const handleSelectAnswer = (questionId: string, optionIdx: number) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
   };
 
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!session) {
-      toast.error("Please sign in before submitting your beta application.");
+    if (!session?.user) {
+      toast.error("Please sign in before applying for testing programs.");
       return;
     }
 
     if (!isOldEnough) {
-      toast.error("Your account must be at least 30 days old to join early testing.");
+      toast.error(
+        "Accounts must be at least 30 days active to apply for closed/alpha testing."
+      );
       return;
     }
 
-    // Verify CBT test answers
-    const allAnswered = CBT_QUESTIONS.every((q) => answers[q.id] !== undefined);
-    if (!allAnswered) {
-      toast.error("Please answer all 4 CBT scenario test questions.");
+    if (!motivation.trim() || !deviceInfo.trim()) {
+      toast.error("Please provide both your device details and testing motivation.");
+      return;
+    }
+
+    const unanswered = CBT_QUESTIONS.some((q) => answers[q.id] === undefined);
+    if (unanswered) {
+      toast.error("Please answer all 4 CBT triage scenarios before submitting.");
       return;
     }
 
@@ -203,11 +292,13 @@ function BetaPage() {
     setCbtPassed(true);
 
     try {
-      // Record application in Supabase table (or gracefully log if schema pending)
       await supabase.from("beta_applications" as any).insert({
         user_id: session.user.id,
         email: session.user.email,
-        program_tier: selectedProgram,
+        program_tier: activeBeta.channel,
+        beta_track_id: activeBeta.id,
+        beta_title: activeBeta.title,
+        beta_tags: activeBeta.tags,
         account_age_days: accountAgeDays,
         device_info: deviceInfo,
         motivation: motivation,
@@ -220,7 +311,7 @@ function BetaPage() {
 
     setSubmitted(true);
     toast.success(
-      "Application & CBT Test submitted! MIWeather Staff will review and email your passcode."
+      `Application for ${activeBeta.title} submitted! Staff will review and email your passcode.`
     );
   };
 
@@ -251,8 +342,8 @@ function BetaPage() {
             MIWeather Beta Program.
           </h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
-            Test cutting-edge radar models, experimental severe weather layers, and
-            upcoming Hailey AI features before they roll out to all of Michigan.
+            Choose specific feature tracks to test cutting-edge radar models, experimental severe
+            weather layers, and Hailey AI features before general release.
           </p>
         </div>
 
@@ -311,282 +402,282 @@ function BetaPage() {
           </div>
         </section>
 
-        {/* 3 Testing Program Tiers */}
+        {/* Targeted Beta Program Selector */}
         <section className="mb-12">
-          <h2 className="font-display text-2xl mb-2">Select a Preview Program</h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            Pick the release channel matching your device testing preference.
-          </p>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Public Beta */}
-            <div
-              onClick={() => setSelectedProgram("public")}
-              className={`cursor-pointer glass rounded-xl p-6 border transition-all ${
-                selectedProgram === "public"
-                  ? "border-accent ring-1 ring-accent"
-                  : "border-border/60 hover:border-accent/40"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-accent/20 text-accent">
-                  T1 Priority
-                </span>
-                <FlaskConical className="w-5 h-5 text-accent" />
-              </div>
-              <h3 className="font-display text-xl">Public Beta</h3>
-              <p className="text-xs text-muted-foreground mt-2">
-                Fastest acceptance. Test stable release candidates 1–2 weeks before general release.
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="font-display text-2xl">Available Beta Programs</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Select a specific feature track to join instead of testing at random.
               </p>
-              <ul className="text-xs space-y-1.5 mt-4 text-foreground/80">
-                <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent" /> Low risk of regressions
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent" /> Early feature previews
-                </li>
-              </ul>
             </div>
 
-            {/* Closed Beta */}
-            <div
-              onClick={() => setSelectedProgram("closed")}
-              className={`cursor-pointer glass rounded-xl p-6 border transition-all ${
-                selectedProgram === "closed"
-                  ? "border-accent ring-1 ring-accent"
-                  : "border-border/60 hover:border-accent/40"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-violet-glow/20 text-violet-glow">
-                  T2 Priority
-                </span>
-                <Sparkles className="w-5 h-5 text-violet-glow" />
-              </div>
-              <h3 className="font-display text-xl">Closed Beta</h3>
-              <p className="text-xs text-muted-foreground mt-2">
-                Focused feature cohorts. Test experimental Great Lakes and outage tracking layers.
-              </p>
-              <ul className="text-xs space-y-1.5 mt-4 text-foreground/80">
-                <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-violet-glow" /> Direct dev feedback
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-violet-glow" /> High priority review
-                </li>
-              </ul>
+            {/* Overarching Channel Filter */}
+            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-secondary/60 border border-border/60 self-start">
+              <Filter className="w-3.5 h-3.5 text-muted-foreground ml-2 mr-1" />
+              {(["all", "pre-alpha", "alpha", "closed", "public"] as const).map((chan) => (
+                <button
+                  key={chan}
+                  type="button"
+                  onClick={() => setChannelFilter(chan)}
+                  className={`px-3 py-1 rounded text-xs font-mono capitalize transition-all ${
+                    channelFilter === chan
+                      ? "bg-accent text-accent-foreground font-semibold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {chan === "all" ? "All Channels" : chan}
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* Alpha Builds */}
-            <div
-              onClick={() => setSelectedProgram("alpha")}
-              className={`cursor-pointer glass rounded-xl p-6 border transition-all ${
-                selectedProgram === "alpha"
-                  ? "border-accent ring-1 ring-accent"
-                  : "border-border/60 hover:border-accent/40"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-severe/20 text-severe">
-                  T3 Priority
-                </span>
-                <Award className="w-5 h-5 text-severe" />
-              </div>
-              <h3 className="font-display text-xl">Alpha Testing</h3>
-              <p className="text-xs text-muted-foreground mt-2">
-                Earliest internal builds. Highest priority review; requires high bug-reporting rigor.
-              </p>
-              <ul className="text-xs space-y-1.5 mt-4 text-foreground/80">
-                <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-severe" /> First access to new tech
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-severe" /> Strict confidentiality
-                </li>
-              </ul>
+          <div className="grid md:grid-cols-2 gap-4">
+            {ACTIVE_BETAS.filter((b) => channelFilter === "all" || b.channel === channelFilter).map(
+              (beta) => {
+                const isSelected = selectedBetaId === beta.id;
+                return (
+                  <div
+                    key={beta.id}
+                    onClick={() => setSelectedBetaId(beta.id)}
+                    className={`cursor-pointer rounded-xl p-5 border transition-all ${
+                      isSelected
+                        ? "glass border-accent ring-2 ring-accent/40 shadow-lg"
+                        : "bg-secondary/30 border-border/60 hover:border-accent/40 hover:bg-secondary/50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <ChannelBadge channel={beta.channel} />
+                      <span
+                        className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded ${
+                          beta.status === "open"
+                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                            : "bg-zinc-500/10 text-zinc-400 border border-zinc-500/20"
+                        }`}
+                      >
+                        {beta.status}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg text-foreground mt-2">{beta.title}</h3>
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                      {beta.description}
+                    </p>
+
+                    {/* Specific Tags */}
+                    <div className="flex flex-wrap gap-1.5 mt-4">
+                      {beta.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-muted/80 text-muted-foreground border border-border/40"
+                        >
+                          <Tag className="w-2.5 h-2.5 opacity-60" /> #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        </section>
+
+        {/* Selected Track Confirmation Card */}
+        <section className="glass rounded-xl p-5 border border-accent/30 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
+              Currently Selected Track
             </div>
+            <div className="font-display text-xl text-foreground flex items-center gap-2 mt-1">
+              {activeBeta.title}
+              <ChannelBadge channel={activeBeta.channel} />
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground font-mono">
+            {activeBeta.tags.map((t) => `#${t}`).join("  ")}
           </div>
         </section>
 
         {/* Eligibility Verification Card */}
-        <section className="glass aurora-border rounded-xl p-6 mb-12">
-          <h2 className="font-display text-2xl mb-4 flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-accent" /> Account Eligibility
+        <section className="glass rounded-xl p-6 mb-12 border border-border/60">
+          <h2 className="font-display text-xl flex items-center gap-2 mb-4">
+            <ShieldCheck className="w-5 h-5 text-accent" /> Tester Eligibility Check
           </h2>
 
-          <div className="grid sm:grid-cols-2 gap-4 text-sm">
-            <div className="p-4 rounded-lg bg-secondary/40 border border-border">
-              <span className="text-xs text-muted-foreground font-mono uppercase block mb-1">
-                Account Age Requirement
-              </span>
-              <div className="flex items-center gap-2 font-medium">
-                <Clock className="w-4 h-4 text-accent" />
-                {session ? (
-                  isOldEnough ? (
-                    <span className="text-accent">
-                      Eligible ({accountAgeDays} days active / 30 required)
-                    </span>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-lg bg-secondary/40 border border-border/40 flex items-start gap-3">
+              <Clock className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
+              <div>
+                <div className="text-sm font-medium">Account Age (30 Days Minimum)</div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {session?.user ? (
+                    isOldEnough ? (
+                      <span className="text-emerald-400 font-mono">
+                        Qualified · Active for {accountAgeDays} days
+                      </span>
+                    ) : (
+                      <span className="text-amber-400 font-mono">
+                        Needs 30 days · Currently {accountAgeDays ?? 0} days
+                      </span>
+                    )
                   ) : (
-                    <span className="text-warning">
-                      Ineligible ({accountAgeDays} of 30 days active)
-                    </span>
-                  )
-                ) : (
-                  <span className="text-muted-foreground">Sign in to verify</span>
-                )}
+                    "Sign in to check your account age"
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-secondary/40 border border-border">
-              <span className="text-xs text-muted-foreground font-mono uppercase block mb-1">
-                Account Status
-              </span>
-              <div className="flex items-center gap-2 font-medium">
-                {session ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 text-accent" />
-                    <span>Active Member ({session.user.email})</span>
-                  </>
-                ) : (
-                  <>
-                    <AlertCircle className="w-4 h-4 text-muted-foreground" />
-                    <Link to="/auth" className="text-accent hover:underline">
-                      Sign in to your account
-                    </Link>
-                  </>
-                )}
+            <div className="p-4 rounded-lg bg-secondary/40 border border-border/40 flex items-start gap-3">
+              <Award className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+              <div>
+                <div className="text-sm font-medium">Certified Build Tester (CBT) Status</div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  Pass the 4 triage scenarios below to earn your MIWeather CBT certification.
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* CBT Certification Test & Application Form */}
-        <section className="glass aurora-border rounded-xl p-8 mb-12">
+        {/* Application & CBT Test Form */}
+        <section className="glass rounded-xl p-8 border border-border/60">
           <div className="mb-8">
-            <h2 className="font-display text-3xl flex items-center gap-3">
-              <Award className="w-7 h-7 text-accent" /> MIWeather Certified Build Tester (CBT)
+            <h2 className="font-display text-2xl flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-accent" /> Apply for {activeBeta.title}
             </h2>
-            <p className="text-muted-foreground mt-2 text-sm max-w-2xl">
-              Complete the 4-question triage test to earn your CBT status. Certified testers
-              receive prioritized staff review and automated test build assignments.
+            <p className="text-sm text-muted-foreground mt-1">
+              Answer the 4 Michigan weather triage scenarios below to prove bug reproduction skills.
             </p>
           </div>
 
           {submitted ? (
-            <div className="text-center py-12 space-y-4">
-              <div className="w-16 h-16 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-              <h3 className="font-display text-2xl">Application Under Staff Review</h3>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                You scored 100% on the CBT test! MIWeather management will verify your profile and
-                dispatch your custom beta passcode via email.
+            <div className="p-8 text-center glass rounded-xl border border-accent/40">
+              <CheckCircle2 className="w-12 h-12 text-accent mx-auto mb-4" />
+              <h3 className="font-display text-2xl text-foreground">
+                Application & CBT Certified!
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto mt-2">
+                Your application for <strong>{activeBeta.title}</strong> has been forwarded to
+                MIWeather Staff in <code>/management</code>. If approved, your unlock passcode will
+                be emailed to <strong>{session?.user?.email}</strong>.
               </p>
-              <Button asChild variant="outline" className="mt-4">
-                <Link to="/">Return to Dashboard</Link>
-              </Button>
+              <div className="mt-6 flex justify-center gap-4">
+                <Link
+                  to="/"
+                  className="px-4 py-2 rounded-lg bg-accent text-accent-foreground text-sm font-medium hover:opacity-90"
+                >
+                  Return to Dashboard
+                </Link>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmitApplication} className="space-y-8">
-              {/* Scenario Questions */}
+              {/* CBT Test Questions */}
               <div className="space-y-6">
-                <h3 className="text-xs uppercase font-mono tracking-wider text-accent">
-                  Part 1 · Scenario Triage Questions
+                <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground">
+                  Section 1 · CBT Scenario Exam
                 </h3>
 
-                {CBT_QUESTIONS.map((q, idx) => (
-                  <div key={q.id} className="p-5 rounded-lg bg-secondary/30 border border-border">
-                    <p className="text-sm font-medium mb-3">
-                      <span className="font-mono text-accent mr-2">{idx + 1}.</span>
+                {CBT_QUESTIONS.map((q, qIndex) => (
+                  <div
+                    key={q.id}
+                    className="p-5 rounded-xl bg-secondary/30 border border-border/40 space-y-3"
+                  >
+                    <div className="text-sm font-medium text-foreground">
+                      <span className="text-accent font-mono mr-2">#{qIndex + 1}</span>
                       {q.scenario}
-                    </p>
-                    <div className="space-y-2">
-                      {q.options.map((opt, optIdx) => (
-                        <label
-                          key={optIdx}
-                          className={`flex items-start gap-3 p-3 rounded-md cursor-pointer border text-xs transition-colors ${
-                            answers[q.id] === optIdx
-                              ? "bg-accent/10 border-accent text-foreground"
-                              : "border-border/60 hover:bg-secondary/60 text-muted-foreground"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={q.id}
-                            checked={answers[q.id] === optIdx}
-                            onChange={() => handleAnswerSelect(q.id, optIdx)}
-                            className="mt-0.5"
-                          />
-                          <span>{opt.label}</span>
-                        </label>
-                      ))}
+                    </div>
+
+                    <div className="space-y-2 pt-1">
+                      {q.options.map((opt, optIndex) => {
+                        const isSelected = answers[q.id] === optIndex;
+                        return (
+                          <label
+                            key={optIndex}
+                            onClick={() => handleSelectAnswer(q.id, optIndex)}
+                            className={`flex items-start gap-3 p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                              isSelected
+                                ? "bg-accent/10 border-accent text-foreground"
+                                : "bg-background/40 border-border/40 text-muted-foreground hover:text-foreground hover:border-border"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name={q.id}
+                              checked={isSelected}
+                              onChange={() => handleSelectAnswer(q.id, optIndex)}
+                              className="mt-0.5 text-accent focus:ring-accent"
+                            />
+                            <span>{opt.label}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
               </div>
 
               {/* Hardware & Motivation */}
-              <div className="space-y-4">
-                <h3 className="text-xs uppercase font-mono tracking-wider text-accent">
-                  Part 2 · Hardware & Background
+              <div className="space-y-4 pt-4 border-t border-border/40">
+                <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground">
+                  Section 2 · Testing Hardware & Goals
                 </h3>
 
                 <div>
-                  <label className="block text-xs text-muted-foreground mb-1">
-                    Primary Testing Devices & OS (e.g. iPhone 15 Pro iOS 18, Windows 11 Chrome, Pixel 8)
+                  <label className="block text-xs font-medium text-foreground mb-1">
+                    Primary Test Devices & Browsers
                   </label>
                   <input
                     type="text"
                     required
+                    placeholder="e.g. Pixel 8 (Android 14 Chrome), M2 MacBook Air (Safari / Edge)"
                     value={deviceInfo}
                     onChange={(e) => setDeviceInfo(e.target.value)}
-                    placeholder="List your daily driver phone and desktop browser..."
-                    className="w-full px-3 py-2 rounded-lg bg-secondary/50 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full px-4 py-2.5 rounded-lg bg-secondary/80 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs text-muted-foreground mb-1">
-                    Why do you want to join the MIWeather preview team?
+                  <label className="block text-xs font-medium text-foreground mb-1">
+                    Why do you want to test {activeBeta.title}?
                   </label>
                   <textarea
-                    rows={3}
                     required
+                    rows={3}
+                    placeholder="Describe your testing background, local Michigan county weather conditions, or what edge cases you plan to report..."
                     value={motivation}
                     onChange={(e) => setMotivation(e.target.value)}
-                    placeholder="Share your interest in Michigan weather monitoring, past bug-testing experience, or home county..."
-                    className="w-full px-3 py-2 rounded-lg bg-secondary/50 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full px-4 py-2.5 rounded-lg bg-secondary/80 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-accent"
                   />
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={!session || !isOldEnough}
-                className="w-full py-3 rounded-lg bg-accent text-accent-foreground font-medium text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Send className="w-4 h-4" /> Submit Application & Certification Test
-              </button>
+              {/* Submit CTA */}
+              <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="text-xs text-muted-foreground">
+                  {!session?.user ? (
+                    <span className="text-amber-400">Please sign in to submit your application.</span>
+                  ) : !isOldEnough ? (
+                    <span className="text-amber-400">
+                      Account age is under 30 days ({accountAgeDays ?? 0}/30 days).
+                    </span>
+                  ) : (
+                    <span>Ready to submit application for {activeBeta.title}</span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!session?.user || !isOldEnough}
+                  className="px-6 py-3 rounded-lg bg-accent text-accent-foreground font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <FlaskConical className="w-4 h-4" /> Submit Application & CBT Test
+                </button>
+              </div>
             </form>
           )}
         </section>
       </main>
     </div>
-  );
-}
-
-function Button({
-  asChild,
-  children,
-  className = "",
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean; variant?: string }) {
-  return (
-    <button
-      className={`px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-secondary transition-colors ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
   );
 }
