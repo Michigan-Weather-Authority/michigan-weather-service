@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 // ✅ FIXED:
 import {
-  Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud, Bell, BellOff, ShieldAlert, Smartphone, Settings2, Mountain, BookOpen, FlaskConical, AlertTriangle, Droplets, Thermometer,
+  Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud, Bell, BellOff, ShieldAlert, Smartphone, Settings2, Mountain, BookOpen, FlaskConical, AlertTriangle, Droplets, Thermometer, Radio,
 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { MICHIGAN_CITIES, type MichiganCity } from "@/lib/michigan-cities";
