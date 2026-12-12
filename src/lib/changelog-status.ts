@@ -3,7 +3,7 @@ export type StatusId =
   | "pre-release" | "pre-alpha" | "alpha" | "open-beta" | "closed-beta"
   | "rc" | "stable" | "lts" | "lts-patch" | "eol"
   | "security" | "bug-fix" | "build-hotfix" | "lts-minor-addition"
-  | "depreciated"
+  | "depreciated" | "coming" | "beta-update"
   | "feature" | "enhancement" | "performance" | "accessibility" | "design"
   | "mobile" | "desktop" | "navigation" | "personalization" | "theme"
   | "ai" | "hailey" | "alerts" | "forecast" | "radar" | "maps"
