@@ -1,13 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown, Search, Filter } from "lucide-react";
 import { effectiveStatuses, type StatusId } from "@/lib/changelog-status";
 
 export const Route = createFileRoute("/changelog")({
   head: () => ({
-    meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, 
-      { title: "Changelog \u2014 MIWeather" },
-      { name: "description", content: "Release notes and version history for the Michigan Weather Authority." },
+    meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { title: "Changelog — MIWeather" },
+      {
+        name: "description",
+        content: "Release notes and version history for the Michigan Weather Authority.",
+      },
       { property: "og:title", content: "MIWeather Changelog" },
       { property: "og:description", content: "What's new at Michigan Weather Authority." },
     ],
@@ -79,8 +84,6 @@ const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<
 type Entry = {
   version: string;
   date: string;
-  // Use one tag or multiple tags: status: ["feature", "hailey", "mobile"].
-  // Add "depreciated" when a feature from the update has been removed.
   status: StatusId | StatusId[];
   title: string;
   description?: string;
@@ -88,12 +91,13 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
-    {
+  {
     version: "5.1.0",
     date: "Dec 12, 2026",
     status: ["major", "feature"],
     title: "I'm done saying Last, so let's call this v5.1.0:)",
-    description: "Major milestone release introducing the Michigan Aviation & METAR Flight Hub, new Certified Build Tester (CBT) portal, and self-checking diagnostics.",
+    description:
+      "Major milestone release introducing the Michigan Aviation & METAR Flight Hub, new Certified Build Tester (CBT) portal, and self-checking diagnostics.",
     bullets: [
       "Launched /aviation terminal flight hub with decoded METAR observations, ceiling minimums, runway winds, and flight categories (VFR, MVFR, IFR, LIFR) for DTW, GRR, LAN, TVC, and across Michigan.",
       "Rebuilt /beta early access portal with Certified Build Tester (CBT) qualification exam and per-track passcode authentication.",
@@ -125,7 +129,7 @@ const ENTRIES: Entry[] = [
       "Verified signed-in insight switching and role preference editing on desktop and mobile without changing weather data.",
     ],
   },
-    {
+  {
     version: "5.0.0 RC-A",
     date: "Dec 10, 2026",
     status: "major",
@@ -432,15 +436,41 @@ function StatusChip({ id, className = "" }: { id: StatusId; className?: string }
 
 function ChangelogPage() {
   const [now, setNow] = useState(() => new Date());
+  const [search, setSearch] = useState("");
+  const [selectedTag, setSelectedTag] = useState("all");
+  const [expandAll, setExpandAll] = useState(false);
+
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(id);
   }, []);
+
+  const query = search.trim().toLowerCase();
+
+  const filtered = ENTRIES.filter((e) => {
+    const statuses = effectiveStatuses(e, now);
+    const matchesTag = selectedTag === "all" || statuses.includes(selectedTag as StatusId);
+    if (!matchesTag) return false;
+
+    if (!query) return true;
+
+    const matchesVersion = e.version.toLowerCase().includes(query);
+    const matchesTitle = e.title.toLowerCase().includes(query);
+    const matchesDesc = (e.description || "").toLowerCase().includes(query);
+    const matchesBullets = e.bullets.some((b) => b.toLowerCase().includes(query));
+    const matchesStatusNames = statuses.some((s) => s.toLowerCase().includes(query));
+
+    return matchesVersion || matchesTitle || matchesDesc || matchesBullets || matchesStatusNames;
+  });
+
   return (
     <div className="min-h-screen relative z-10">
       <header className="border-b border-border/60">
         <div className="max-w-4xl mx-auto px-6 py-5 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
+          >
             <ArrowLeft className="w-4 h-4" /> Back to MIWeather
           </Link>
           <span className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground font-mono">
@@ -451,85 +481,223 @@ function ChangelogPage() {
 
       <main className="max-w-4xl mx-auto px-6 py-16">
         <div className="mb-12">
-          <p className="text-[11px] uppercase tracking-[0.4em] text-accent font-mono mb-4">Release notes</p>
+          <p className="text-[11px] uppercase tracking-[0.4em] text-accent font-mono mb-4">
+            Release notes
+          </p>
           <h1 className="font-display text-6xl md:text-7xl leading-[0.95] text-aurora">
             What's new.
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
             Versioned with{" "}
-            <a href="https://semver.org" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+            <a
+              href="https://semver.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent hover:underline"
+            >
               SemVer
             </a>{" "}
-            (<span className="font-mono">Major.Minor.Patch</span>). Every release can have one or more release tags so you know what to expect before upgrading.
+            (<span className="font-mono">Major.Minor.Patch</span>). Search updates by title,
+            version number, or release tag below.
           </p>
           <div className="hairline mt-10" />
         </div>
 
-        <section className="mb-14 glass aurora-border rounded-lg p-6">
-          <h2 className="font-display text-2xl mb-1">Release statuses</h2>
-          <p className="text-xs text-muted-foreground mb-5 font-mono uppercase tracking-wider">
-            Legend
-          </p>
-          <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
+        {/* Interactive Search & Filter Controls */}
+        <section className="mb-10 glass aurora-border rounded-xl p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="relative w-full sm:flex-1">
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-3" />
+              <input
+                type="text"
+                placeholder="Search update title, version (e.g. 5.1.0), or feature keyword..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 rounded-lg bg-secondary/80 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="absolute right-3 top-2.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setExpandAll(!expandAll)}
+              className="px-3 py-2 rounded-lg border border-border text-xs font-mono text-muted-foreground hover:text-foreground transition-colors self-end sm:self-auto shrink-0"
+            >
+              {expandAll ? "Collapse All" : "Expand All"}
+            </button>
+          </div>
+
+          {/* Quick Filter Tag Chips with Live Counts */}
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground mb-2">
+              <Filter className="w-3.5 h-3.5" /> Filter by Release Tag:
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => setSelectedTag("all")}
+                className={`text-[11px] font-mono px-2.5 py-1 rounded-md transition-all ${
+                  selectedTag === "all"
+                    ? "bg-accent text-accent-foreground font-semibold shadow-xs"
+                    : "bg-secondary/60 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                All Tags ({ENTRIES.length})
+              </button>
+
+              {STATUSES.map((s) => {
+                const count = ENTRIES.filter((e) =>
+                  effectiveStatuses(e, now).includes(s.id)
+                ).length;
+                if (count === 0) return null;
+                const isSelected = selectedTag === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSelectedTag(isSelected ? "all" : s.id)}
+                    className={`text-[11px] font-mono px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 ${
+                      isSelected
+                        ? "ring-2 ring-accent " + s.cls
+                        : "bg-secondary/40 text-muted-foreground hover:text-foreground border border-border/40"
+                    }`}
+                  >
+                    <span>{s.label}</span>
+                    <span className="opacity-60 text-[10px]">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Results Summary & Reset */}
+          <div className="flex items-center justify-between text-xs font-mono text-muted-foreground pt-2 border-t border-border/40">
+            <span>
+              Showing {filtered.length} of {ENTRIES.length} releases
+            </span>
+            {(search || selectedTag !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setSelectedTag("all");
+                }}
+                className="text-accent hover:underline"
+              >
+                Reset All Filters
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Collapsible Release Tag Legend */}
+        <details className="mb-14 glass aurora-border rounded-lg p-5 group">
+          <summary className="cursor-pointer list-none flex items-center justify-between select-none">
+            <div>
+              <h2 className="font-display text-xl">Release Tags Legend ({STATUSES.length} Tags)</h2>
+              <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                Click to view badge definitions
+              </p>
+            </div>
+            <ChevronDown className="w-4 h-4 text-muted-foreground group-open:rotate-180 transition-transform" />
+          </summary>
+          <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3 mt-4 pt-4 border-t border-border/40">
             {STATUSES.map((s) => (
               <li key={s.id} className="flex items-start gap-3">
                 <StatusChip id={s.id} className="mt-0.5 shrink-0" />
-                <span className="text-sm text-foreground/80">{s.desc}</span>
+                <span className="text-xs text-foreground/80">{s.desc}</span>
               </li>
             ))}
           </ul>
-        </section>
+        </details>
 
-                <ol className="space-y-14">
-          {ENTRIES.map((e) => {
-            const statuses = effectiveStatuses(e, now);
-            return (
-              <li key={e.version} className="grid md:grid-cols-[160px_1fr] gap-6 md:gap-10">
-                <div className="md:text-right">
-                  <div className="font-display text-3xl text-foreground">v{e.version}</div>
-                  <div className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground font-mono mt-1">
-                    {e.date}
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2 md:justify-end">
-                    {statuses.map((status) => <StatusChip key={status} id={status} />)}
-                  </div>
-                </div>
-
-                <details
-                  className="glass aurora-border rounded-lg p-6 group transition-all"
-                  open={e.version === ENTRIES[0]?.version}
-                >
-                  <summary className="cursor-pointer list-none flex items-start justify-between gap-4 select-none">
-                    <div>
-                      <h2 className="font-display text-2xl group-hover:text-accent transition-colors">
-                        {e.title}
-                      </h2>
-                      {e.description && (
-                        <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                          {e.description}
-                        </p>
-                      )}
+        {/* List of Releases or Empty Result */}
+        {filtered.length === 0 ? (
+          <div className="text-center py-16 glass rounded-xl border border-border/60">
+            <p className="font-display text-xl text-foreground">No releases match your filter</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Try a different search keyword or click below to clear your filters.
+            </p>
+            <button
+              onClick={() => {
+                setSearch("");
+                setSelectedTag("all");
+              }}
+              className="mt-4 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-mono font-medium"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <ol className="space-y-14">
+            {filtered.map((e) => {
+              const statuses = effectiveStatuses(e, now);
+              return (
+                <li key={e.version} className="grid md:grid-cols-[160px_1fr] gap-6 md:gap-10">
+                  <div className="md:text-right">
+                    <div className="font-display text-3xl text-foreground">v{e.version}</div>
+                    <div className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground font-mono mt-1">
+                      {e.date}
                     </div>
-                    <div className="p-1 rounded-md text-muted-foreground group-hover:text-foreground shrink-0 mt-1">
-                      <ChevronDown className="w-5 h-5 transition-transform duration-200 group-open:rotate-180" />
-                    </div>
-                  </summary>
-
-                  <div className="mt-5 pt-4 border-t border-border/50">
-                    <ul className="space-y-2 text-sm text-foreground/85">
-                      {e.bullets.map((b, i) => (
-                        <li key={i} className="flex gap-3">
-                          <span className="text-accent mt-1.5 w-1 h-1 rounded-full bg-accent shrink-0" />
-                          <span>{b}</span>
-                        </li>
+                    <div className="mt-3 flex flex-wrap gap-2 md:justify-end">
+                      {statuses.map((status) => (
+                        <button
+                          key={status}
+                          type="button"
+                          onClick={() => setSelectedTag(status)}
+                          className="hover:opacity-80 transition-opacity cursor-pointer"
+                          title={`Filter by tag #${status}`}
+                        >
+                          <StatusChip id={status} />
+                        </button>
                       ))}
-                    </ul>
+                    </div>
                   </div>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
+
+                  <details
+                    className="glass aurora-border rounded-lg p-6 group transition-all"
+                    open={expandAll || e.version === ENTRIES[0]?.version}
+                  >
+                    <summary className="cursor-pointer list-none flex items-start justify-between gap-4 select-none">
+                      <div>
+                        <h2 className="font-display text-2xl group-hover:text-accent transition-colors">
+                          {e.title}
+                        </h2>
+                        {e.description && (
+                          <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                            {e.description}
+                          </p>
+                        )}
+                      </div>
+                      <div className="p-1 rounded-md text-muted-foreground group-hover:text-foreground shrink-0 mt-1">
+                        <ChevronDown className="w-5 h-5 transition-transform duration-200 group-open:rotate-180" />
+                      </div>
+                    </summary>
+
+                    <div className="mt-5 pt-4 border-t border-border/50">
+                      <ul className="space-y-2 text-sm text-foreground/85">
+                        {e.bullets.map((b, i) => (
+                          <li key={i} className="flex gap-3">
+                            <span className="text-accent mt-1.5 w-1 h-1 rounded-full bg-accent shrink-0" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
         <div className="mt-20 text-center text-[11px] uppercase tracking-[0.3em] text-muted-foreground font-mono">
           — end of transmission —
@@ -541,7 +709,12 @@ function ChangelogPage() {
           <span className="flex items-center gap-2">
             © MIWeather by Michigan Weather Authority.
           </span>
-          <a href="https://mwa.instatus.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+          <a
+            href="https://miweather.instatus.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline"
+          >
             Status Page
           </a>
         </div>
