@@ -70,6 +70,7 @@ const STATUSES: Status[] = [
   { id: "dependency-update", label: "Dependency Update", desc: "Updates libraries or supporting tools", cls: "bg-muted text-muted-foreground border border-border" },
   { id: "rollback", label: "Rollback", desc: "Reverts a previous change to recover expected behavior", cls: "bg-warning/20 text-warning border border-warning/40" },
   { id: "restored", label: "Restored", desc: "Brings back a previously removed or unavailable feature", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "coming", label: "Coming Soon", desc: "Feature sneak peek", cls: "bg-accent/20 text-accent border border-accent/40" },
 ];
 
 const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<StatusId, Status>;
@@ -89,7 +90,7 @@ const ENTRIES: Entry[] = [
   {
     version: "5.0.0 RC-C",
     date: "Dec 12, 2026",
-    status: ["feature", "navigation", "ai"],
+    status: ["feature", "navigation", "ai", "rc", "coming"],
     title: "The Last Last LAST Update of 2026",
     description: "Maybe! I enjoy updating things. More AI features coming in January!",
     bullets: [
