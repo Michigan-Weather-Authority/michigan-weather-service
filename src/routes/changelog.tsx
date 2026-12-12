@@ -87,6 +87,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "5.0.0 RC-C",
+    date: "Dec 12, 2026",
+    status: ["feature", "navigation", "ai"],
+    title: "The Last Last LAST Update of 2026",
+    description: "Maybe! I enjoy updating things. More AI features coming in January!",
+    bullets: [
+      "Added live self-checking /status route continuously testing NWS alerts, gridpoints, Great Lakes marine feeds, and backend database latency every 10 seconds.",
+      "Added /docs support & documentation center with categorized guides for spotters, severe weather alerts, ski powder tracking, and account security.",
+      "Linked Status and Docs directly into the desktop and mobile weather navigation rails.",
+      "January 2027 sneak peek: Major AI weather intelligence upgrades and new Hailey capabilities coming early next month!",
+    ],
+  },
+  {
     version: "5.0.0 RC-B",
     date: "Dec 12, 2026",
     status: "bug-fix",
