@@ -16,12 +16,15 @@ import { Route as AdminSchedulerRouteImport } from './routes/admin-scheduler'
 import { Route as AdminSubscribersRouteImport } from './routes/admin-subscribers'
 import { Route as AlertsMapRouteImport } from './routes/alerts-map'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AviationRouteImport } from './routes/aviation'
+import { Route as BetaRouteImport } from './routes/beta'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ChaseRouteImport } from './routes/chase'
 import { Route as ClimateRouteImport } from './routes/climate'
 import { Route as CommandRouteImport } from './routes/command'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DispatcherHealthRouteImport } from './routes/dispatcher-health'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ForecastsRouteImport } from './routes/forecasts'
 import { Route as GreatLakesRouteImport } from './routes/great-lakes'
 import { Route as LightningRouteImport } from './routes/lightning'
@@ -37,6 +40,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SnowRouteImport } from './routes/snow'
 import { Route as SnowReportRouteImport } from './routes/snow-report'
 import { Route as SpotterRouteImport } from './routes/spotter'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as StormReportsRouteImport } from './routes/storm-reports'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThresholdsRouteImport } from './routes/thresholds'
@@ -86,6 +90,16 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AviationRoute = AviationRouteImport.update({
+  id: '/aviation',
+  path: '/aviation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BetaRoute = BetaRouteImport.update({
+  id: '/beta',
+  path: '/beta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChangelogRoute = ChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
@@ -114,6 +128,11 @@ const DeleteAccountRoute = DeleteAccountRouteImport.update({
 const DispatcherHealthRoute = DispatcherHealthRouteImport.update({
   id: '/dispatcher-health',
   path: '/dispatcher-health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForecastsRoute = ForecastsRouteImport.update({
@@ -189,6 +208,11 @@ const SnowReportRoute = SnowReportRouteImport.update({
 const SpotterRoute = SpotterRouteImport.update({
   id: '/spotter',
   path: '/spotter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StormReportsRoute = StormReportsRouteImport.update({
@@ -269,12 +293,15 @@ export interface FileRoutesByFullPath {
   '/admin-subscribers': typeof AdminSubscribersRoute
   '/alerts-map': typeof AlertsMapRoute
   '/auth': typeof AuthRoute
+  '/aviation': typeof AviationRoute
+  '/beta': typeof BetaRoute
   '/changelog': typeof ChangelogRoute
   '/chase': typeof ChaseRoute
   '/climate': typeof ClimateRoute
   '/command': typeof CommandRoute
   '/delete-account': typeof DeleteAccountRoute
   '/dispatcher-health': typeof DispatcherHealthRoute
+  '/docs': typeof DocsRoute
   '/forecasts': typeof ForecastsRoute
   '/great-lakes': typeof GreatLakesRoute
   '/lightning': typeof LightningRoute
@@ -290,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/snow': typeof SnowRoute
   '/snow-report': typeof SnowReportRoute
   '/spotter': typeof SpotterRoute
+  '/status': typeof StatusRoute
   '/storm-reports': typeof StormReportsRoute
   '/terms': typeof TermsRoute
   '/thresholds': typeof ThresholdsRoute
@@ -312,12 +340,15 @@ export interface FileRoutesByTo {
   '/admin-subscribers': typeof AdminSubscribersRoute
   '/alerts-map': typeof AlertsMapRoute
   '/auth': typeof AuthRoute
+  '/aviation': typeof AviationRoute
+  '/beta': typeof BetaRoute
   '/changelog': typeof ChangelogRoute
   '/chase': typeof ChaseRoute
   '/climate': typeof ClimateRoute
   '/command': typeof CommandRoute
   '/delete-account': typeof DeleteAccountRoute
   '/dispatcher-health': typeof DispatcherHealthRoute
+  '/docs': typeof DocsRoute
   '/forecasts': typeof ForecastsRoute
   '/great-lakes': typeof GreatLakesRoute
   '/lightning': typeof LightningRoute
@@ -333,6 +364,7 @@ export interface FileRoutesByTo {
   '/snow': typeof SnowRoute
   '/snow-report': typeof SnowReportRoute
   '/spotter': typeof SpotterRoute
+  '/status': typeof StatusRoute
   '/storm-reports': typeof StormReportsRoute
   '/terms': typeof TermsRoute
   '/thresholds': typeof ThresholdsRoute
@@ -356,12 +388,15 @@ export interface FileRoutesById {
   '/admin-subscribers': typeof AdminSubscribersRoute
   '/alerts-map': typeof AlertsMapRoute
   '/auth': typeof AuthRoute
+  '/aviation': typeof AviationRoute
+  '/beta': typeof BetaRoute
   '/changelog': typeof ChangelogRoute
   '/chase': typeof ChaseRoute
   '/climate': typeof ClimateRoute
   '/command': typeof CommandRoute
   '/delete-account': typeof DeleteAccountRoute
   '/dispatcher-health': typeof DispatcherHealthRoute
+  '/docs': typeof DocsRoute
   '/forecasts': typeof ForecastsRoute
   '/great-lakes': typeof GreatLakesRoute
   '/lightning': typeof LightningRoute
@@ -377,6 +412,7 @@ export interface FileRoutesById {
   '/snow': typeof SnowRoute
   '/snow-report': typeof SnowReportRoute
   '/spotter': typeof SpotterRoute
+  '/status': typeof StatusRoute
   '/storm-reports': typeof StormReportsRoute
   '/terms': typeof TermsRoute
   '/thresholds': typeof ThresholdsRoute
@@ -401,12 +437,15 @@ export interface FileRouteTypes {
     | '/admin-subscribers'
     | '/alerts-map'
     | '/auth'
+    | '/aviation'
+    | '/beta'
     | '/changelog'
     | '/chase'
     | '/climate'
     | '/command'
     | '/delete-account'
     | '/dispatcher-health'
+    | '/docs'
     | '/forecasts'
     | '/great-lakes'
     | '/lightning'
@@ -422,6 +461,7 @@ export interface FileRouteTypes {
     | '/snow'
     | '/snow-report'
     | '/spotter'
+    | '/status'
     | '/storm-reports'
     | '/terms'
     | '/thresholds'
@@ -444,12 +484,15 @@ export interface FileRouteTypes {
     | '/admin-subscribers'
     | '/alerts-map'
     | '/auth'
+    | '/aviation'
+    | '/beta'
     | '/changelog'
     | '/chase'
     | '/climate'
     | '/command'
     | '/delete-account'
     | '/dispatcher-health'
+    | '/docs'
     | '/forecasts'
     | '/great-lakes'
     | '/lightning'
@@ -465,6 +508,7 @@ export interface FileRouteTypes {
     | '/snow'
     | '/snow-report'
     | '/spotter'
+    | '/status'
     | '/storm-reports'
     | '/terms'
     | '/thresholds'
@@ -487,12 +531,15 @@ export interface FileRouteTypes {
     | '/admin-subscribers'
     | '/alerts-map'
     | '/auth'
+    | '/aviation'
+    | '/beta'
     | '/changelog'
     | '/chase'
     | '/climate'
     | '/command'
     | '/delete-account'
     | '/dispatcher-health'
+    | '/docs'
     | '/forecasts'
     | '/great-lakes'
     | '/lightning'
@@ -508,6 +555,7 @@ export interface FileRouteTypes {
     | '/snow'
     | '/snow-report'
     | '/spotter'
+    | '/status'
     | '/storm-reports'
     | '/terms'
     | '/thresholds'
@@ -531,12 +579,15 @@ export interface RootRouteChildren {
   AdminSubscribersRoute: typeof AdminSubscribersRoute
   AlertsMapRoute: typeof AlertsMapRoute
   AuthRoute: typeof AuthRoute
+  AviationRoute: typeof AviationRoute
+  BetaRoute: typeof BetaRoute
   ChangelogRoute: typeof ChangelogRoute
   ChaseRoute: typeof ChaseRoute
   ClimateRoute: typeof ClimateRoute
   CommandRoute: typeof CommandRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DispatcherHealthRoute: typeof DispatcherHealthRoute
+  DocsRoute: typeof DocsRoute
   ForecastsRoute: typeof ForecastsRoute
   GreatLakesRoute: typeof GreatLakesRoute
   LightningRoute: typeof LightningRoute
@@ -552,6 +603,7 @@ export interface RootRouteChildren {
   SnowRoute: typeof SnowRoute
   SnowReportRoute: typeof SnowReportRoute
   SpotterRoute: typeof SpotterRoute
+  StatusRoute: typeof StatusRoute
   StormReportsRoute: typeof StormReportsRoute
   TermsRoute: typeof TermsRoute
   ThresholdsRoute: typeof ThresholdsRoute
@@ -617,6 +669,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aviation': {
+      id: '/aviation'
+      path: '/aviation'
+      fullPath: '/aviation'
+      preLoaderRoute: typeof AviationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beta': {
+      id: '/beta'
+      path: '/beta'
+      fullPath: '/beta'
+      preLoaderRoute: typeof BetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/changelog': {
       id: '/changelog'
       path: '/changelog'
@@ -657,6 +723,13 @@ declare module '@tanstack/react-router' {
       path: '/dispatcher-health'
       fullPath: '/dispatcher-health'
       preLoaderRoute: typeof DispatcherHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forecasts': {
@@ -762,6 +835,13 @@ declare module '@tanstack/react-router' {
       path: '/spotter'
       fullPath: '/spotter'
       preLoaderRoute: typeof SpotterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/storm-reports': {
@@ -877,12 +957,15 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSubscribersRoute: AdminSubscribersRoute,
   AlertsMapRoute: AlertsMapRoute,
   AuthRoute: AuthRoute,
+  AviationRoute: AviationRoute,
+  BetaRoute: BetaRoute,
   ChangelogRoute: ChangelogRoute,
   ChaseRoute: ChaseRoute,
   ClimateRoute: ClimateRoute,
   CommandRoute: CommandRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DispatcherHealthRoute: DispatcherHealthRoute,
+  DocsRoute: DocsRoute,
   ForecastsRoute: ForecastsRoute,
   GreatLakesRoute: GreatLakesRoute,
   LightningRoute: LightningRoute,
@@ -898,6 +981,7 @@ const rootRouteChildren: RootRouteChildren = {
   SnowRoute: SnowRoute,
   SnowReportRoute: SnowReportRoute,
   SpotterRoute: SpotterRoute,
+  StatusRoute: StatusRoute,
   StormReportsRoute: StormReportsRoute,
   TermsRoute: TermsRoute,
   ThresholdsRoute: ThresholdsRoute,
