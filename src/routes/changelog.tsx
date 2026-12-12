@@ -71,6 +71,7 @@ const STATUSES: Status[] = [
   { id: "rollback", label: "Rollback", desc: "Reverts a previous change to recover expected behavior", cls: "bg-warning/20 text-warning border border-warning/40" },
   { id: "restored", label: "Restored", desc: "Brings back a previously removed or unavailable feature", cls: "bg-accent/20 text-accent border border-accent/40" },
   { id: "coming", label: "Coming Soon", desc: "Feature sneak peek", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "beta-update", label: "Beta Update",       desc: "A small update to a specific beta program", cls: "bg-warning text-white" },
 ];
 
 const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<StatusId, Status>;
