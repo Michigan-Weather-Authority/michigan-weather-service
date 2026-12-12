@@ -401,6 +401,7 @@ function HomePage() {
         <Link to="/settings"><Settings2 /> Settings</Link>
         <Link to="/status"><Activity /> Status</Link>
         <Link to="/docs"><BookOpen /> Docs & Help</Link>
+        <Link to="/beta"><FlaskConical /> Beta program</Link>
         <div className="mt-auto border-t border-border pt-5 text-[11px] text-muted-foreground">Shortcuts: <kbd>R</kbd> satellite · <kbd>A</kbd> alerts · <kbd>F</kbd> forecasts · <kbd>S</kbd> settings</div>
       </aside>
 
