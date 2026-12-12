@@ -502,11 +502,6 @@ function HomePage() {
               <WeatherBriefing city={city.name} periods={weather.data.hourly.properties.periods} alertCount={nwsAlerts.isSuccess ? cityAlerts.length : null} />
             <MoonPhase />
             </section>
-            {/* Daily Outlook & Briefing */}
-            <section className="weather-personal min-w-0 border-b border-border pb-6">
-              ...
-            </section>
-
             {/* Live Michigan Power Outage & Road Conditions Overlay */}
             <div className="min-w-0">
               <PowerOutageRoadOverlay />
