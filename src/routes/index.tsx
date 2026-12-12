@@ -402,6 +402,22 @@ function HomePage() {
         <div className="mt-auto border-t border-border pt-5 text-[11px] text-muted-foreground">Shortcuts: <kbd>R</kbd> satellite · <kbd>A</kbd> alerts · <kbd>F</kbd> forecasts · <kbd>S</kbd> settings</div>
       </aside>
 
+            <aside className="weather-rail" aria-label="Weather navigation">
+        <span className="text-xs font-mono text-accent">MIWeather / LIVE</span>
+        <Link to="/" aria-current="page"><Sun /> Overview</Link>
+        <Link to="/alerts-map"><AlertTriangle /> Active alerts</Link>
+        <Link to="/forecasts"><FileText /> Forecasts</Link>
+        <Link to="/satellite"><Eye /> Satellite</Link>
+        <Link to="/great-lakes"><Droplets /> Great Lakes</Link>
+        <Link to="/snow"><Cloud /> Snow day</Link>
+        <Link to="/snow-report"><Mountain /> Ski hub</Link>
+        <Link to="/tools"><Radio /> Weather tools</Link>
+        <Link to="/mobile"><Smartphone /> iOS + Android</Link>
+        <Link to="/settings"><Settings2 /> Settings</Link>
+        <Link to="/status"><Activity /> Status</Link>
+        <div className="mt-auto border-t border-border pt-5 text-[11px] text-muted-foreground">Shortcuts: <kbd>R</kbd> satellite · <kbd>A</kbd> alerts · <kbd>F</kbd> forecasts · <kbd>S</kbd> settings</div>
+      </aside>
+
       <TickerBar entries={weatherAlerts} city={city} />
       {easAlerts.length > 0 && <EasTickerBar entries={easAlerts} />}
       <IosInstallBanner />
