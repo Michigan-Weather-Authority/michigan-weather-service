@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-// ✅ FIXED:
+// ✅ FULL REPLACEMENT:
 import {
-  Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud, Bell, BellOff, ShieldAlert, Smartphone, Settings2, Mountain, BookOpen, FlaskConical, AlertTriangle, Droplets, Thermometer, Radio,
+  AlertTriangle, MapPin, Radio, RefreshCw, Search, Wind, Droplets,
+  Thermometer, Sunrise, Eye, Gauge, Megaphone, ListOrdered,
+  Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud,
+  Bell, BellOff, ShieldAlert, Smartphone, Settings2, Mountain,
+  BookOpen, FlaskConical,
 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { MICHIGAN_CITIES, type MichiganCity } from "@/lib/michigan-cities";
