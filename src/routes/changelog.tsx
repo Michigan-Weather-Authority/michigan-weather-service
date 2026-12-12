@@ -32,12 +32,14 @@ const STATUSES: Status[] = [
   { id: "stable",      label: "Stable",            desc: "Generally available, recommended for everyone",           cls: "bg-accent/20 text-accent border border-accent/50" },
   { id: "lts",         label: "LTS",               desc: "Long-term support — extended maintenance window",         cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
   { id: "lts-patch",   label: "LTS Patch",         desc: "Maintenance or security-only update for an LTS version",  cls: "bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30" },
-  { id: "lts-minor-addition",   label: "LTS Minor Addition",         desc: "Minor Addition to LTS Version",  cls: "bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30" },
+  { id: "lts-minor-addition", label: "LTS Minor Addition", desc: "Minor Addition to LTS Version",                   cls: "bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/30" },
   { id: "eol",         label: "EOL",               desc: "End of life — no longer supported, please upgrade",       cls: "bg-foreground/10 text-muted-foreground border border-border line-through" },
   { id: "security",     label: "Security",           desc: "Patches for vulnerabilities or access control fixes",     cls: "bg-destructive/20 text-destructive border border-destructive/50" },
   { id: "bug-fix",      label: "Bug Fix",            desc: "Fixes for unexpected application behavior or UI glitches", cls: "bg-warning/20 text-warning border border-warning/50" },
   { id: "build-hotfix", label: "Build Error Hotfix", desc: "Urgent fix for pipeline, syntax, or bundler build errors", cls: "bg-severe/20 text-severe border border-severe/50 font-mono" },
   { id: "depreciated", label: "Depreciated", desc: "A feature included in this update has since been removed", cls: "bg-muted text-muted-foreground border border-border" },
+  { id: "coming", label: "Coming Soon", desc: "Feature sneak peek", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "beta-update", label: "Beta Update", desc: "A small update to a specific beta program", cls: "bg-warning/20 text-warning border border-warning/40" },
   { id: "feature", label: "New Feature", desc: "Introduces a new capability", cls: "bg-accent/20 text-accent border border-accent/40" },
   { id: "enhancement", label: "Enhancement", desc: "Improves an existing feature", cls: "bg-accent/20 text-accent border border-accent/40" },
   { id: "performance", label: "Performance", desc: "Improves speed or reduces resource usage", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
@@ -70,8 +72,6 @@ const STATUSES: Status[] = [
   { id: "dependency-update", label: "Dependency Update", desc: "Updates libraries or supporting tools", cls: "bg-muted text-muted-foreground border border-border" },
   { id: "rollback", label: "Rollback", desc: "Reverts a previous change to recover expected behavior", cls: "bg-warning/20 text-warning border border-warning/40" },
   { id: "restored", label: "Restored", desc: "Brings back a previously removed or unavailable feature", cls: "bg-accent/20 text-accent border border-accent/40" },
-  { id: "coming", label: "Coming Soon", desc: "Feature sneak peek", cls: "bg-accent/20 text-accent border border-accent/40" },
-  { id: "beta-update", label: "Beta Update",       desc: "A small update to a specific beta program", cls: "bg-warning text-white" },
 ];
 
 const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<StatusId, Status>;
