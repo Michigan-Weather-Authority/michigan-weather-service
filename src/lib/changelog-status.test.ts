@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectiveStatuses } from "./changelog-status";
+import { effectiveStatuses, type StatusId } from "./changelog-status";
 
 describe("changelog release tags", () => {
   const now = new Date(2026, 11, 12);
@@ -12,6 +12,19 @@ describe("changelog release tags", () => {
   it("supports multiple tags including Depreciated without duplicates", () => {
     expect(effectiveStatuses({ version: "5.0.0", status: ["bug-fix", "depreciated", "bug-fix"] }, now))
       .toEqual(["bug-fix", "depreciated"]);
+  });
+
+  it.each<StatusId>([
+    "feature", "enhancement", "performance", "accessibility", "design",
+    "mobile", "desktop", "navigation", "personalization", "theme",
+    "ai", "hailey", "alerts", "forecast", "radar", "maps",
+    "spotter", "great-lakes", "winter-sports", "notifications",
+    "privacy", "authentication", "reliability", "data-quality",
+    "integration", "compatibility", "maintenance", "refactor",
+    "documentation", "dependency-update", "rollback", "restored",
+  ])("supports %s alongside an existing release tag", (status) => {
+    expect(effectiveStatuses({ version: "5.0.0", status: ["bug-fix", status] }, now))
+      .toEqual(["bug-fix", status]);
   });
 
   it.each([

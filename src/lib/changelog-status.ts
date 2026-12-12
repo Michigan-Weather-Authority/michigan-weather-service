@@ -3,7 +3,14 @@ export type StatusId =
   | "pre-release" | "pre-alpha" | "alpha" | "open-beta" | "closed-beta"
   | "rc" | "stable" | "lts" | "lts-patch" | "eol"
   | "security" | "bug-fix" | "build-hotfix" | "lts-minor-addition"
-  | "depreciated";
+  | "depreciated"
+  | "feature" | "enhancement" | "performance" | "accessibility" | "design"
+  | "mobile" | "desktop" | "navigation" | "personalization" | "theme"
+  | "ai" | "hailey" | "alerts" | "forecast" | "radar" | "maps"
+  | "spotter" | "great-lakes" | "winter-sports" | "notifications"
+  | "privacy" | "authentication" | "reliability" | "data-quality"
+  | "integration" | "compatibility" | "maintenance" | "refactor"
+  | "documentation" | "dependency-update" | "rollback" | "restored";
 
 export function effectiveStatuses(
   entry: { version: string; status: StatusId | StatusId[] },

@@ -38,6 +38,38 @@ const STATUSES: Status[] = [
   { id: "bug-fix",      label: "Bug Fix",            desc: "Fixes for unexpected application behavior or UI glitches", cls: "bg-warning/20 text-warning border border-warning/50" },
   { id: "build-hotfix", label: "Build Error Hotfix", desc: "Urgent fix for pipeline, syntax, or bundler build errors", cls: "bg-severe/20 text-severe border border-severe/50 font-mono" },
   { id: "depreciated", label: "Depreciated", desc: "A feature included in this update has since been removed", cls: "bg-muted text-muted-foreground border border-border" },
+  { id: "feature", label: "New Feature", desc: "Introduces a new capability", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "enhancement", label: "Enhancement", desc: "Improves an existing feature", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "performance", label: "Performance", desc: "Improves speed or reduces resource usage", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "accessibility", label: "Accessibility", desc: "Improves keyboard, screen reader, or visual accessibility", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "design", label: "Design Update", desc: "Changes layout or visual presentation", cls: "bg-violet-glow/20 text-violet-glow border border-violet-glow/40" },
+  { id: "mobile", label: "Mobile", desc: "Improves the experience on phones and tablets", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "desktop", label: "Desktop", desc: "Improves the experience on larger screens", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "navigation", label: "Navigation", desc: "Improves menus, links, and finding your way around", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "personalization", label: "Personalization", desc: "Updates role-driven preferences or personalized insights", cls: "bg-violet-glow/20 text-violet-glow border border-violet-glow/40" },
+  { id: "theme", label: "Theme", desc: "Adds or improves a visual theme", cls: "bg-violet-glow/20 text-violet-glow border border-violet-glow/40" },
+  { id: "ai", label: "AI Update", desc: "Updates AI-powered capabilities", cls: "bg-violet-glow/20 text-violet-glow border border-violet-glow/40" },
+  { id: "hailey", label: "Hailey Update", desc: "Changes Hailey chat, onboarding, or staff assistance", cls: "bg-violet-glow/20 text-violet-glow border border-violet-glow/40" },
+  { id: "alerts", label: "Alerts", desc: "Updates weather alerts or broadcast tools", cls: "bg-warning/20 text-warning border border-warning/40" },
+  { id: "forecast", label: "Forecast", desc: "Updates forecast displays or weather outlooks", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "radar", label: "Radar", desc: "Updates radar imagery or controls", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "maps", label: "Maps", desc: "Improves geographic layers or map interactions", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "spotter", label: "Spotter Update", desc: "Updates spotter reports, verification, or staff review", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "great-lakes", label: "Great Lakes", desc: "Updates lake weather or marine information", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "winter-sports", label: "Winter Sports", desc: "Updates ski, snow, or winter recreation features", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "notifications", label: "Notifications", desc: "Updates delivery or notification preferences", cls: "bg-warning/20 text-warning border border-warning/40" },
+  { id: "privacy", label: "Privacy", desc: "Improves personal data handling or privacy controls", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "authentication", label: "Sign-In Update", desc: "Updates account access or sign-in behavior", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "reliability", label: "Reliability", desc: "Improves stability, recovery, or service resilience", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "data-quality", label: "Data Quality", desc: "Corrects or improves weather data accuracy and freshness", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "integration", label: "Integration", desc: "Adds or updates a connection to another service", cls: "bg-cyan-glow/20 text-cyan-glow border border-cyan-glow/40" },
+  { id: "compatibility", label: "Compatibility", desc: "Improves support across browsers or devices", cls: "bg-accent/20 text-accent border border-accent/40" },
+  { id: "maintenance", label: "Maintenance", desc: "Routine upkeep without major user-facing changes", cls: "bg-muted text-muted-foreground border border-border" },
+  { id: "refactor", label: "Refactor", desc: "Reorganizes internal code without intentionally changing behavior", cls: "bg-muted text-muted-foreground border border-border" },
+  { id: "documentation", label: "Documentation", desc: "Updates help, guides, or project documentation", cls: "bg-muted text-muted-foreground border border-border" },
+  { id: "dependency-update", label: "Dependency Update", desc: "Updates libraries or supporting tools", cls: "bg-muted text-muted-foreground border border-border" },
+  { id: "rollback", label: "Rollback", desc: "Reverts a previous change to recover expected behavior", cls: "bg-warning/20 text-warning border border-warning/40" },
+  { id: "restored", label: "Restored", desc: "Brings back a previously removed or unavailable feature", cls: "bg-accent/20 text-accent border border-accent/40" },
 ];
 
 const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<StatusId, Status>;
@@ -45,7 +77,7 @@ const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<
 type Entry = {
   version: string;
   date: string;
-  // Use one tag or multiple tags: status: ["bug-fix", "security"].
+  // Use one tag or multiple tags: status: ["feature", "hailey", "mobile"].
   // Add "depreciated" when a feature from the update has been removed.
   status: StatusId | StatusId[];
   title: string;
