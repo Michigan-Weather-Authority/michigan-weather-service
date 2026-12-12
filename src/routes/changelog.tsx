@@ -88,6 +88,19 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+    {
+    version: "5.1.0",
+    date: "Dec 12, 2026",
+    status: ["major", "feature"],
+    title: "I'm done saying Last, so let's call this v5.1.0:)",
+    description: "Major milestone release introducing the Michigan Aviation & METAR Flight Hub, new Certified Build Tester (CBT) portal, and self-checking diagnostics.",
+    bullets: [
+      "Launched /aviation terminal flight hub with decoded METAR observations, ceiling minimums, runway winds, and flight categories (VFR, MVFR, IFR, LIFR) for DTW, GRR, LAN, TVC, and across Michigan.",
+      "Rebuilt /beta early access portal with Certified Build Tester (CBT) qualification exam and per-track passcode authentication.",
+      "Direct testing contact and feedback routed directly to greenhenry441@gmail.com.",
+      "Updated /status real-time telemetry testing system.",
+    ],
+  },
   {
     version: "5.0.0 RC-C",
     date: "Dec 12, 2026",
