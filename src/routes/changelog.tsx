@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronDown } from "lucide-react";
+import { effectiveStatuses, type StatusId } from "@/lib/changelog-status";
 
 export const Route = createFileRoute("/changelog")({
   head: () => ({
@@ -14,11 +15,6 @@ export const Route = createFileRoute("/changelog")({
   component: ChangelogPage,
 });
 
-type StatusId =
-  | "revamp" | "major" | "minor" | "patch" | "emergency"
-  | "pre-release" | "pre-alpha" | "alpha" | "open-beta" | "closed-beta"
-  | "rc" | "stable" | "lts" | "lts-patch" | "eol"
-  | "security" | "bug-fix" | "build-hotfix" | "lts-minor-addition";
 type Status = { id: StatusId; label: string; desc: string; cls: string };
 
 const STATUSES: Status[] = [
@@ -41,6 +37,7 @@ const STATUSES: Status[] = [
   { id: "security",     label: "Security",           desc: "Patches for vulnerabilities or access control fixes",     cls: "bg-destructive/20 text-destructive border border-destructive/50" },
   { id: "bug-fix",      label: "Bug Fix",            desc: "Fixes for unexpected application behavior or UI glitches", cls: "bg-warning/20 text-warning border border-warning/50" },
   { id: "build-hotfix", label: "Build Error Hotfix", desc: "Urgent fix for pipeline, syntax, or bundler build errors", cls: "bg-severe/20 text-severe border border-severe/50 font-mono" },
+  { id: "depreciated", label: "Depreciated", desc: "A feature included in this update has since been removed", cls: "bg-muted text-muted-foreground border border-border" },
 ];
 
 const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<StatusId, Status>;
@@ -48,7 +45,9 @@ const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s])) as Record<
 type Entry = {
   version: string;
   date: string;
-  status: StatusId;
+  // Use one tag or multiple tags: status: ["bug-fix", "security"].
+  // Add "depreciated" when a feature from the update has been removed.
+  status: StatusId | StatusId[];
   title: string;
   description?: string;
   bullets: string[];
@@ -362,19 +361,6 @@ const ENTRIES: Entry[] = [
   },
 ];
 
-// Versions <1.4.0 are EOL. 3.3.0 follows a rollout schedule:
-//   open-beta → Jun 29, 2026 release candidate → Jul 1, 2026 stable.
-function effectiveStatus(e: Entry, now: Date): StatusId {
-  if (e.version === "3.3.0") {
-    const rc = new Date(2026, 5, 29); // Jun 29, 2026 local
-    const stable = new Date(2026, 6, 1); // Jul 1, 2026 local
-    if (now >= stable) return "stable";
-    if (now >= rc) return "rc";
-    return "open-beta";
-  }
-  return e.status;
-}
-
 function StatusChip({ id, className = "" }: { id: StatusId; className?: string }) {
   const s = STATUS_MAP[id];
   return (
@@ -414,7 +400,7 @@ function ChangelogPage() {
             <a href="https://semver.org" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
               SemVer
             </a>{" "}
-            (<span className="font-mono">Major.Minor.Patch</span>). Every release is tagged with a status so you know what to expect before upgrading.
+            (<span className="font-mono">Major.Minor.Patch</span>). Every release can have one or more release tags so you know what to expect before upgrading.
           </p>
           <div className="hairline mt-10" />
         </div>
@@ -436,7 +422,7 @@ function ChangelogPage() {
 
                 <ol className="space-y-14">
           {ENTRIES.map((e) => {
-            const status = effectiveStatus(e, now);
+            const statuses = effectiveStatuses(e, now);
             return (
               <li key={e.version} className="grid md:grid-cols-[160px_1fr] gap-6 md:gap-10">
                 <div className="md:text-right">
@@ -444,8 +430,8 @@ function ChangelogPage() {
                   <div className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground font-mono mt-1">
                     {e.date}
                   </div>
-                  <div className="mt-3">
-                    <StatusChip id={status} />
+                  <div className="mt-3 flex flex-wrap gap-2 md:justify-end">
+                    {statuses.map((status) => <StatusChip key={status} id={status} />)}
                   </div>
                 </div>
 
