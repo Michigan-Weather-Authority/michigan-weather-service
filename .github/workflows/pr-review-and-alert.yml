@@ -1,0 +1,92 @@
+name: Auto CodeRabbit & Email Alert
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  review-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger CodeRabbit & Check PR Conditions
+        id: check_pr
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // 1. Trigger CodeRabbit review on newly opened PRs
+            if (context.payload.action === 'opened' || context.payload.action === 'ready_for_review') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: '@coderabbitai review'
+              });
+            }
+
+            // 2. Wait briefly for GitHub to calculate mergeability, then fetch PR details
+            await new Promise(r => setTimeout(r, 4000));
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+
+            // 3. Get list of modified files
+            const { data: files } = await github.rest.pulls.listFiles({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+
+            const reasons = [];
+
+            // Condition A: Merge conflicts detected
+            if (pr.mergeable === false) {
+              reasons.push('Merge conflicts detected with the base branch.');
+            }
+
+            // Condition B: Specific sensitive files or folders touched (customize this list!)
+            const sensitivePatterns = ['.github/', 'package.json', 'auth', 'config', '.env'];
+            const matchedFiles = files
+              .map(f => f.filename)
+              .filter(name => sensitivePatterns.some(pattern => name.includes(pattern)));
+
+            if (matchedFiles.length > 0) {
+              reasons.push(`Modified sensitive files: ${matchedFiles.join(', ')}`);
+            }
+
+            // Condition C: Large PR (more than 300 lines changed)
+            if ((pr.additions + pr.deletions) > 300) {
+              reasons.push(`Large PR (${pr.additions + pr.deletions} lines changed).`);
+            }
+
+            if (reasons.length > 0) {
+              core.setOutput('needs_email', 'true');
+              core.setOutput('reasons', reasons.join('\n- '));
+              core.setOutput('pr_title', pr.title);
+              core.setOutput('pr_url', pr.html_url);
+            } else {
+              core.setOutput('needs_email', 'false');
+            }
+
+      - name: Send Email Alert for Further Review
+        if: steps.check_pr.outputs.needs_email == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: gmail.com
+          server_port: 465
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "[GitHub PR Review Needed] ${{ steps.check_pr.outputs.pr_title }}"
+          to: ${{ secrets.MAIL_USERNAME }}
+          from: GitHub PR Bot
+          body: |
+            Pull Request #${{ github.event.pull_request.number }} requires your manual review:
+
+            - ${{ steps.check_pr.outputs.reasons }}
+
+            Review it here: ${{ steps.check_pr.outputs.pr_url }}
