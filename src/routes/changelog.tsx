@@ -93,6 +93,20 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "5.3.5",
+    date: "Dec 19, 2026",
+    status: ["bug-fix", "winter-sports", "maintenance"],
+    title: "Snow Day Calculator: Regional Weighting Tests & ZIP Fixes",
+    description:
+      "Added automated tests for the Snow Day Calculator's regional weighting and fixed several ZIP codes that opened the wrong region.",
+    bullets: [
+      "Added a calculateSnowDayOdds() helper that weights the same storm by 5 regional winter-resilience tiers, from the U.P. (most resilient) to Metro Detroit (least).",
+      "Added unit tests for all 5 tiers, extreme cold, crippling freezing rain, 0 in. snowfall, and invalid ZIP codes. Run them with bun test or npm test.",
+      "ZIP lookup now uses each region's county list first: Gaylord-area ZIPs open the Gaylord / Cadillac region, and Grand Rapids and Lansing ZIPs no longer open Metro Detroit.",
+      "Invalid or out-of-state ZIP codes are rejected by the region lookup instead of defaulting to Metro Detroit.",
+    ],
+  },
+  {
     version: "5.3.2",
     date: "Dec 18, 2026",
     status: ["bug-fix", "enhancement"],
