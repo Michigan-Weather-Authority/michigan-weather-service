@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -11,6 +11,7 @@ import {
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { MICHIGAN_CITIES, type MichiganCity } from "@/lib/michigan-cities";
 import { getZipValidationError } from "@/lib/zip-validation";
+import { findCityByZip, parseZipSearchParam } from "@/lib/zip-url";
 import { useGeolocation, nearestMichiganCity } from "@/lib/use-geolocation";
 
 import { getCityWeather, getMichiganAlerts, getExtraStats } from "@/lib/weather-api";
@@ -47,6 +48,9 @@ import { RoleDashboard } from "@/components/RoleDashboard";
 import { PowerOutageRoadOverlay } from "@/components/PowerOutageRoadOverlay";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { zip?: number } => ({
+    zip: parseZipSearchParam(search.zip),
+  }),
   head: () => ({
     meta: [
       { title: "MIWeather — Live Forecasts & Alerts" },
@@ -227,9 +231,22 @@ function HomePage() {
   }, []);
   const { isAdmin } = useIsAdmin();
 
-  const [city, setCity] = useState<MichiganCity>(MICHIGAN_CITIES[0]);
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+  // A valid ?zip= link (e.g. /?zip=48381) wins over the saved city and profile home ZIP.
+  const [zipFromUrl] = useState(() => findCityByZip(search.zip));
+  const [city, setCity] = useState<MichiganCity>(zipFromUrl ?? MICHIGAN_CITIES[0]);
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (zipFromUrl) return;
+    // Remove an invalid or out-of-state ?zip= so the URL doesn't point at the wrong place.
+    if (new URLSearchParams(window.location.search).has("zip")) {
+      navigate({
+        search: (prev) => ({ ...prev, zip: undefined }),
+        replace: true,
+        resetScroll: false,
+      });
+    }
     try {
       const raw = localStorage.getItem(LS_CITY);
       if (raw) {
@@ -237,7 +254,7 @@ function HomePage() {
         if (saved?.zip) setCity(saved);
       }
     } catch {}
-  }, []);
+  }, [navigate, zipFromUrl]);
 
   const [prefs, setPrefs] = useState<NotifyPrefs | null>(null);
   useEffect(() => {
@@ -251,7 +268,7 @@ function HomePage() {
         .maybeSingle();
       if (cancelled || !data) return;
       const d = data as any;
-      if (d.home_zip) {
+      if (d.home_zip && !zipFromUrl) {
         const match = MICHIGAN_CITIES.find((c) => c.zip === d.home_zip);
         if (match) setCity(match);
       }
@@ -271,12 +288,23 @@ function HomePage() {
       });
     })();
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, zipFromUrl]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try { localStorage.setItem(LS_CITY, JSON.stringify(city)); } catch {}
   }, [city]);
+
+  // Keep ?zip= in sync with the selected city, without reloading the page.
+  // Compare with the previous city (not a "first run" flag) so StrictMode's double effect run is a no-op.
+  const syncedCity = useRef(city);
+  useEffect(() => {
+    if (syncedCity.current === city) return;
+    syncedCity.current = city;
+    const zip = Number(city.zip);
+    if (search.zip === zip) return;
+    navigate({ search: (prev) => ({ ...prev, zip }), replace: true, resetScroll: false });
+  }, [city, search.zip, navigate]);
 
   const weather = useQuery({
     queryKey: ["weather", city.lat, city.lon],

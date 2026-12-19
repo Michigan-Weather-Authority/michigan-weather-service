@@ -93,6 +93,20 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    version: "5.3.4",
+    date: "Dec 19, 2026",
+    status: ["feature", "enhancement"],
+    title: "Shareable ZIP Code Links",
+    description:
+      "Bookmark or share a direct link to any Michigan town's dashboard with ?zip=, such as /?zip=48381 for Milford.",
+    bullets: [
+      "Opening /?zip=<Michigan ZIP> loads that town's weather directly, ahead of your saved or profile location.",
+      "Choosing a different city or ZIP now updates the ?zip= value in the address bar without reloading the page.",
+      "Invalid, unknown, or out-of-state ZIP values are ignored safely and removed from the address bar.",
+      "Added unit tests for reading and validating the ?zip= value.",
+    ],
+  },
+  {
     version: "5.3.2",
     date: "Dec 18, 2026",
     status: ["bug-fix", "enhancement"],
