@@ -92,7 +92,20 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
-    {
+      {
+    version: "5.3.6",
+    date: "Dec 19, 2026",
+    status: ["reliability", "integration", "maintenance"],
+    title: "Automated Daily Backups & Healthcheck Telemetry",
+    description: "Added automated nightly repository snapshots and proactive cron heartbeats with Hyperping.",
+    bullets: [
+      "Added an automated daily backup workflow that archives the repository every midnight into date-structured archives (backups/YYYY/MM/DD.tar.gz).",
+      "Configured Hyperping cron healthchecks with start-and-completion tracking to monitor scheduled background tasks.",
+      "Integrated hourly NWS alert sync telemetry to verify active Michigan weather data availability without false alerts.",
+      "Ensures zero data loss and automated downtime detection across all background services.",
+    ],
+  },
+  {
     version: "5.3.3",
     date: "Dec 19, 2026",
     status: ["feature", "accessibility"],
