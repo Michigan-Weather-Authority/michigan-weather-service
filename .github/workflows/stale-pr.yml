@@ -1,0 +1,22 @@
+name: Close Stale Changes-Requested PRs
+
+on:
+  schedule:
+    - cron: '0 12 * * *' # Runs daily at 12:00 UTC
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-pr-stale: -1 # Disable generic stale warning on normal PRs
+          days-before-pr-close: 10
+          only-pr-labels: 'CHANGES REQUESTED'
+          close-pr-message: >
+            Closing this pull request due to 10 days of inactivity while awaiting requested changes (such as a `changelog.tsx` update). Feel free to reopen this PR anytime once the changes are pushed!
