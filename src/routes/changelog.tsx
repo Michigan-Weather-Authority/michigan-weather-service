@@ -92,6 +92,19 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+    {
+    version: "5.3.3",
+    date: "Dec 19, 2026",
+    status: ["feature", "accessibility"],
+    title: "Keyboard Shortcut Cheatsheet",
+    description: "Press ? anywhere in MIWeather to see every available keyboard shortcut.",
+    bullets: [
+      "Added a keyboard shortcuts dialog that opens with the ? key from any page.",
+      "Lists the R, A, F, S, / and ? shortcuts with a short description of each.",
+      "The ? key is ignored while typing in search boxes, inputs, and text areas.",
+      "Close the dialog with Esc, by clicking outside it, or with the close button.",
+    ],
+  },
   {
     version: "5.3.4",
     date: "Dec 19, 2026",
