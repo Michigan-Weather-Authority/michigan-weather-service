@@ -18,6 +18,7 @@ import { StatusBanner } from "../components/StatusBanner";
 import { HaileyChat } from "../components/HaileyChat";
 import { ChristmasBanner } from "../components/ChristmasBanner";
 import { AssistantAnnouncement } from "@/components/AssistantAnnouncement";
+import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 
 
 
@@ -149,6 +150,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <HaileyChat />
       <AssistantAnnouncement />
+      <KeyboardShortcutsDialog />
       <Outlet />
     </QueryClientProvider>
   );
