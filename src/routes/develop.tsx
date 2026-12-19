@@ -1,15 +1,9 @@
-// develop.tsx
-// MIWeather · Develop page. Same branding as /changelog and contributors.tsx:
-// back link + breadcrumb header, teal mono kicker, large light display headline, fading teal divider,
-// left meta column beside bordered cards with teal bullets.
-// Content comes from README.md and CONTRIBUTING.md in
-// github.com/Michigan-Weather-Authority/michigan-weather-service
-
+// develop.tsx — MIWeather · Developer & Contribution Guide
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
-const HOME = "https://miweatherapp.lovable.app/";
 const REPO = "https://github.com/Michigan-Weather-Authority/michigan-weather-service";
-const TEAL = "#137E8D";
+const TEAL = "#14b8a6";
 
 const display = {
   fontFamily:
@@ -40,7 +34,7 @@ const CHANGELOG_ENTRY = `{
   ],
 },`;
 
-type Link = { label: string; href: string };
+type StepLink = { label: string; href: string };
 
 type Step = {
   n: number;
@@ -49,7 +43,7 @@ type Step = {
   tags: string[];
   bullets?: string[];
   code?: { label: string; text: string };
-  links?: Link[];
+  links?: StepLink[];
   after?: string[];
 };
 
@@ -129,7 +123,7 @@ const steps: Step[] = [
   },
 ];
 
-const goodToKnow: { title: string; text: string; link: Link }[] = [
+const goodToKnow: { title: string; text: string; link: StepLink }[] = [
   {
     title: "Found a bug or have an idea?",
     text: "Open a standard GitHub issue with clear steps to reproduce.",
@@ -168,28 +162,26 @@ function CodeBlock({ label, text }: { label: string; text: string }) {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* clipboard unavailable: the text can still be selected by hand */
-    }
+    } catch {}
   };
   return (
-    <div className="mt-5 overflow-hidden rounded-md border border-border bg-muted/60">
-      <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
-        <span style={mono} className="text-[10px] uppercase tracking-wider text-muted-foreground">
+    <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#0E1526]">
+      <div className="flex items-center justify-between border-b border-white/10 px-3.5 py-2 bg-white/[0.02]">
+        <span style={mono} className="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">
           {label}
         </span>
         <button
           type="button"
           onClick={copy}
           style={{ ...mono, color: TEAL }}
-          className="text-[10px] uppercase tracking-wider hover:underline"
+          className="text-[10px] uppercase tracking-wider hover:underline font-semibold"
         >
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
       <pre
         style={mono}
-        className="overflow-x-auto p-4 text-[13px] leading-relaxed text-foreground/90"
+        className="overflow-x-auto p-4 text-[13px] leading-relaxed text-slate-200"
       >
         <code>{text}</code>
       </pre>
@@ -199,12 +191,12 @@ function CodeBlock({ label, text }: { label: string; text: string }) {
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="space-y-3 text-[15px] leading-snug text-foreground/90">
+    <ul className="space-y-3 text-[15px] leading-snug text-slate-200">
       {items.map((d) => (
         <li key={d} className="flex gap-3">
           <span
             aria-hidden="true"
-            className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full"
+            className="mt-[7px] h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: TEAL }}
           />
           <span>{d}</span>
@@ -223,14 +215,14 @@ function Tag({ children }: { children: string }) {
         borderColor: `${TEAL}66`,
         backgroundColor: `${TEAL}1A`,
       }}
-      className="rounded-[3px] border px-2 py-0.5 text-[10px] uppercase tracking-wider"
+      className="rounded-md border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider"
     >
       {children}
     </span>
   );
 }
 
-function LinkRow({ links }: { links: Link[] }) {
+function LinkRow({ links }: { links: StepLink[] }) {
   return (
     <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
       {links.map((l) => (
@@ -240,7 +232,7 @@ function LinkRow({ links }: { links: Link[] }) {
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: TEAL }}
-          className="text-sm font-medium hover:underline"
+          className="text-sm font-semibold hover:underline"
         >
           {l.label} ↗
         </a>
@@ -249,191 +241,159 @@ function LinkRow({ links }: { links: Link[] }) {
   );
 }
 
-export default function Develop() {
+export function Develop() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-[#070B14] text-slate-100 antialiased">
       {/* Top bar */}
-      <header className="border-b border-border">
+      <header className="border-b border-white/10 bg-[#0D1322]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-[62px] max-w-4xl items-center justify-between px-6">
-          <a
-            href={HOME}
-            className="flex items-center gap-2 text-[15px] text-foreground/80 transition-colors hover:text-foreground"
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-[15px] text-slate-200 transition-colors hover:text-white"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 12H5" />
-              <path d="m12 19-7-7 7-7" />
-            </svg>
-            Back to MIWeather
-          </a>
-          <span
-            style={mono}
-            className="text-[10px] uppercase tracking-wider text-muted-foreground"
-          >
-            MIWeather &nbsp;·&nbsp; Develop
-          </span>
+            <span aria-hidden="true">←</span>
+            <span>Back to MIWeather</span>
+          </Link>
+          <div style={mono} className="flex items-center gap-2 text-xs text-slate-300 font-medium">
+            <Link to="/" className="hover:text-white">
+              Home
+            </Link>
+            <span className="text-slate-500">/</span>
+            <span className="text-teal-400">Develop</span>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 pb-24 pt-16 sm:pt-[72px]">
-        {/* Hero */}
-        <p style={{ ...mono, color: TEAL }} className="text-[11px] uppercase tracking-wider">
-          Contribute
+      {/* Main content */}
+      <main className="mx-auto max-w-4xl px-6 py-14">
+        {/* Title area */}
+        <p style={mono} className="text-xs uppercase tracking-widest text-teal-400 font-semibold">
+          For Developers &amp; Contributors
         </p>
         <h1
           style={display}
-          className="mt-5 text-6xl font-normal leading-[1.05] tracking-tight sm:text-7xl md:text-[88px]"
+          className="mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl"
         >
-          Build with us.
+          How to Contribute to MIWeather
         </h1>
-        <p className="mt-8 max-w-[640px] text-xl leading-relaxed text-foreground/80">
-          MIWeather is open source and community pull requests, bug reports, and feature ideas are
-          welcome. Follow these five steps to go from idea to merged change. See who's already
-          helped on our{" "}
-          <a href="/contributors" style={{ color: TEAL }} className="hover:underline">
-            contributors page
-          </a>
-          .
+        <p className="mt-4 text-base leading-relaxed text-slate-200">
+          MIWeather is an open-source Michigan weather intelligence app. We welcome contributions
+          for bug fixes, radar enhancements, marine buoy telemetry, and new alerts.
         </p>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a
-            href={REPO}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ borderColor: TEAL, color: TEAL }}
-            className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-foreground/5"
-          >
-            View the repository ↗
-          </a>
-          <a
-            href={`${REPO}/blob/main/CONTRIBUTING.md`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground/80 hover:text-foreground"
-          >
-            Read CONTRIBUTING.md ↗
-          </a>
-        </div>
+        {/* Divider */}
+        <div className="my-10 h-px w-full bg-gradient-to-r from-teal-500/60 via-teal-500/20 to-transparent" />
 
-        <div
-          className="mt-14 h-px w-full"
-          style={{ background: `linear-gradient(90deg, transparent, ${TEAL}66, transparent)` }}
-        />
-
-        {/* Steps */}
-        <ol className="mt-14 space-y-12">
-          {steps.map((s) => (
-            <li
-              key={s.n}
-              className="grid grid-cols-1 gap-4 md:grid-cols-[168px_1fr] md:gap-8"
+        {/* Development steps */}
+        <div className="space-y-12">
+          {steps.map((step) => (
+            <section
+              key={step.n}
+              className="grid gap-6 md:grid-cols-[160px_1fr] md:gap-8 rounded-2xl border border-white/10 bg-[#0D1322]/70 p-6 shadow-xl"
             >
-              <div className="flex items-baseline gap-4 md:flex-col md:items-end md:gap-2 md:pt-3">
-                <span style={display} className="text-4xl leading-none">
-                  Step {s.n}
-                </span>
-                <div className="flex flex-wrap gap-2 md:justify-end">
-                  {s.tags.map((t) => (
+              <div className="space-y-3">
+                <div style={mono} className="text-2xl font-bold text-teal-400">
+                  Step {step.n.toString().padStart(2, "0")}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {step.tags.map((t) => (
                     <Tag key={t}>{t}</Tag>
                   ))}
                 </div>
               </div>
 
-              <article className="rounded-lg border border-foreground/80 bg-card p-6">
-                <h2 style={display} className="text-2xl font-normal leading-tight sm:text-[28px]">
-                  {s.title}
+              <div className="space-y-4">
+                <h2 style={display} className="text-xl font-bold text-white">
+                  {step.title}
                 </h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-foreground/80">{s.summary}</p>
+                <p className="text-[15px] leading-relaxed text-slate-200">
+                  {step.summary}
+                </p>
 
-                <hr className="my-5 border-border" />
+                {step.bullets && <Bullets items={step.bullets} />}
+                {step.code && <CodeBlock label={step.code.label} text={step.code.text} />}
+                {step.links && <LinkRow links={step.links} />}
 
-                {s.bullets && s.n !== 4 && <Bullets items={s.bullets} />}
-                {s.code && <CodeBlock label={s.code.label} text={s.code.text} />}
-                {s.bullets && s.n === 4 && (
-                  <div className="mt-5">
-                    <Bullets items={s.bullets} />
+                {step.after && (
+                  <div className="mt-4 space-y-2 border-l-2 border-teal-500/50 pl-4 text-sm text-slate-300">
+                    {step.after.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
                   </div>
                 )}
-                {s.after && (
-                  <div className="mt-5 rounded-md border border-border p-4">
-                    <p style={mono} className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      What happens if it's missing
-                    </p>
-                    <div className="mt-3">
-                      <Bullets items={s.after} />
-                    </div>
-                  </div>
-                )}
-                {s.links && <LinkRow links={s.links} />}
-              </article>
-            </li>
-          ))}
-        </ol>
-
-        {/* Good to know */}
-        <div
-          className="mt-16 h-px w-full"
-          style={{ background: `linear-gradient(90deg, transparent, ${TEAL}66, transparent)` }}
-        />
-        <p style={{ ...mono, color: TEAL }} className="mt-14 text-[11px] uppercase tracking-wider">
-          Good to know
-        </p>
-        <h2 style={display} className="mt-4 text-4xl font-normal tracking-tight sm:text-5xl">
-          Before you dive in.
-        </h2>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {goodToKnow.map((g) => (
-            <article key={g.title} className="rounded-lg border border-foreground/80 bg-card p-6">
-              <h3 style={display} className="text-xl font-normal">
-                {g.title}
-              </h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-foreground/80">{g.text}</p>
-              <LinkRow links={[g.link]} />
-            </article>
+              </div>
+            </section>
           ))}
         </div>
 
-        <article className="mt-5 rounded-lg border border-foreground/80 bg-card p-6">
-          <h3 style={display} className="text-xl font-normal">
-            What it's built with
-          </h3>
-          <dl className="mt-4 divide-y divide-border text-[15px]">
+        {/* Good to know grid */}
+        <h2 style={display} className="mt-16 text-2xl font-bold text-white">
+          Good to Know
+        </h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {goodToKnow.map((item) => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-white/10 bg-[#0D1322]/60 p-5 shadow-md flex flex-col justify-between"
+            >
+              <div>
+                <h3 className="font-semibold text-white text-base">{item.title}</h3>
+                <p className="mt-2 text-sm text-slate-200 leading-relaxed">{item.text}</p>
+              </div>
+              <a
+                href={item.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 text-sm font-semibold text-teal-400 hover:underline inline-block"
+              >
+                {item.link.label} ↗
+              </a>
+            </div>
+          ))}
+        </div>
+
+        {/* Stack section */}
+        <h2 style={display} className="mt-16 text-2xl font-bold text-white">
+          Technology Stack
+        </h2>
+        <div className="mt-6 overflow-hidden rounded-xl border border-white/10 bg-[#0D1322]/60 shadow-lg">
+          <dl className="divide-y divide-white/10">
             {stack.map(([k, v]) => (
-              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[160px_1fr] sm:gap-4">
-                <dt style={mono} className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {k}
-                </dt>
-                <dd className="text-foreground/90">{v}</dd>
+              <div key={k} className="grid grid-cols-1 sm:grid-cols-[180px_1fr] px-5 py-3.5 text-sm">
+                <dt style={mono} className="font-semibold text-teal-400">{k}</dt>
+                <dd className="text-slate-200 mt-0.5 sm:mt-0">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            The project is built with Lovable. Changes made in the editor sync to the repository,
-            and pushes to main deploy live.
-          </p>
-        </article>
+        </div>
 
         {/* Footer */}
         <p
           style={mono}
-          className="mt-20 text-center text-xs uppercase tracking-wider text-muted-foreground"
+          className="mt-20 text-center text-xs uppercase tracking-wider text-slate-400"
         >
           — end of transmission —
         </p>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
+        <p className="mt-3 text-center text-xs text-slate-400">
           © MIWeather by Michigan Weather Authority.
         </p>
       </main>
     </div>
   );
 }
+
+export const Route = createFileRoute("/develop")({
+  head: () => ({
+    meta: [
+      { title: "Develop & Contribute — MIWeather" },
+      { name: "description", content: "Development guidelines, workflow, and pull request checklist for MIWeather." },
+      { property: "og:title", content: "Develop & Contribute — MIWeather" },
+      { property: "og:description", content: "Development guidelines, workflow, and pull request checklist for MIWeather." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Develop,
+});
+
+export default Develop;
