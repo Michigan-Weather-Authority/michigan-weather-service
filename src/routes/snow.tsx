@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { REGION_COUNTIES, resolveSnowRegionIdByZip } from "@/lib/snow-day";
 
 export const Route = createFileRoute("/snow")({
   head: () => ({
@@ -68,7 +69,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "keweenaw",
     name: "Keweenaw Peninsula & Western U.P.",
-    counties: "Houghton, Keweenaw, Ontonagon, Gogebic",
+    counties: REGION_COUNTIES["keweenaw"].join(", "),
     snow24h: 9.5,
     snow48h: 16.2,
     iceRisk: "None",
@@ -84,7 +85,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "marquette",
     name: "Central & Northern U.P.",
-    counties: "Marquette, Alger, Baraga, Iron, Dickinson",
+    counties: REGION_COUNTIES["marquette"].join(", "),
     snow24h: 7.2,
     snow48h: 12.0,
     iceRisk: "None",
@@ -100,7 +101,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "eastern-up",
     name: "Eastern U.P. & Straits Area",
-    counties: "Chippewa, Mackinac, Luce",
+    counties: REGION_COUNTIES["eastern-up"].join(", "),
     snow24h: 5.8,
     snow48h: 9.4,
     iceRisk: "Trace Glaze",
@@ -116,7 +117,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "gaylord",
     name: "Northern Lower Snowbelt (Gaylord / Cadillac)",
-    counties: "Otsego, Crawford, Kalkaska, Antrim, Wexford",
+    counties: REGION_COUNTIES["gaylord"].join(", "),
     snow24h: 6.4,
     snow48h: 10.8,
     iceRisk: "None",
@@ -132,7 +133,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "traverse",
     name: "Grand Traverse Bay & Northwest Lakeshore",
-    counties: "Grand Traverse, Leelanau, Benzie, Manistee, Charlevoix",
+    counties: REGION_COUNTIES["traverse"].join(", "),
     snow24h: 5.0,
     snow48h: 8.5,
     iceRisk: "None",
@@ -148,7 +149,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "west-mi",
     name: "West Michigan Lakeshore & Grand Rapids",
-    counties: "Kent, Ottawa, Muskegon, Allegan, Van Buren",
+    counties: REGION_COUNTIES["west-mi"].join(", "),
     snow24h: 4.2,
     snow48h: 7.0,
     iceRisk: "Trace Glaze",
@@ -164,7 +165,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "mid-mi",
     name: "Mid-Michigan & Capitol Region",
-    counties: "Ingham, Eaton, Clinton, Shiawassee, Genesee",
+    counties: REGION_COUNTIES["mid-mi"].join(", "),
     snow24h: 2.8,
     snow48h: 4.5,
     iceRisk: "0.10–0.25\" Warning",
@@ -180,7 +181,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "metro-detroit",
     name: "Metro Detroit & Southeast Michigan",
-    counties: "Wayne, Oakland, Macomb, Washtenaw, Monroe",
+    counties: REGION_COUNTIES["metro-detroit"].join(", "),
     snow24h: 2.0,
     snow48h: 3.2,
     iceRisk: "Trace Glaze",
@@ -196,7 +197,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "thumb",
     name: "The Thumb & Saginaw Bay",
-    counties: "Huron, Tuscola, Sanilac, Bay, Saginaw",
+    counties: REGION_COUNTIES["thumb"].join(", "),
     snow24h: 3.5,
     snow48h: 5.5,
     iceRisk: "Trace Glaze",
@@ -212,7 +213,7 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
   {
     id: "southwest",
     name: "Southwest Michigan & I-94 Corridor",
-    counties: "Kalamazoo, Calhoun, Berrien, Cass, St. Joseph",
+    counties: REGION_COUNTIES["southwest"].join(", "),
     snow24h: 3.8,
     snow48h: 6.0,
     iceRisk: "Trace Glaze",
@@ -228,15 +229,8 @@ const MICHIGAN_REGIONS: RegionSnowData[] = [
 ];
 
 export function resolveRegionByZip(zipNum: number): RegionSnowData {
-  if (zipNum >= 49901 && zipNum <= 49971) return MICHIGAN_REGIONS[0]; // Keweenaw / West UP
-  if (zipNum >= 49801 && zipNum <= 49896) return MICHIGAN_REGIONS[1]; // Central UP
-  if (zipNum >= 49701 && zipNum <= 49799) return MICHIGAN_REGIONS[2]; // Eastern UP / Straits
-  if (zipNum >= 49601 && zipNum <= 49696) return MICHIGAN_REGIONS[4]; // Traverse City
-  if (zipNum >= 49301 && zipNum <= 49546) return MICHIGAN_REGIONS[5]; // West MI / GR
-  if (zipNum >= 49001 && zipNum <= 49130) return MICHIGAN_REGIONS[9]; // Southwest
-  if (zipNum >= 48801 && zipNum <= 48933) return MICHIGAN_REGIONS[6]; // Mid-MI / Lansing
-  if (zipNum >= 48401 && zipNum <= 48770) return MICHIGAN_REGIONS[8]; // Thumb / Saginaw
-  return MICHIGAN_REGIONS[7]; // Metro Detroit
+  const id = resolveSnowRegionIdByZip(zipNum) ?? "metro-detroit";
+  return MICHIGAN_REGIONS.find((r) => r.id === id) ?? MICHIGAN_REGIONS[7];
 }
 
 /* =====================================================================
