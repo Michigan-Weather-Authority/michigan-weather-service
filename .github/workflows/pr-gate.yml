@@ -1,38 +1,223 @@
-name: Contributor Welcome
+name: PR Gate & Contributor Welcome
 
 on:
   pull_request_target:
-    types: [ opened ]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   pull-requests: write
   issues: write
+  contents: read
 
 jobs:
-  welcome-contributor:
+  pr-gate:
+    name: pr-gate
     runs-on: ubuntu-latest
     steps:
-      - name: Post Welcome Comment on Pull Request
+      - name: Welcome Contributor, Trigger CodeRabbit, Check Changelog & Label
+        id: gate
         uses: actions/github-script@v7
         with:
           script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.issue.number;
             const author = context.payload.pull_request.user.login;
-            const owner = context.repo.owner;
+            const action = context.payload.action;
 
-            if (author !== owner) {
+            // 1. Post Contributor Welcome & Guidelines on newly opened PRs
+            if (action === 'opened' && author !== owner && author !== '404henryyynotfound') {
               await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
+                owner,
+                repo,
+                issue_number: pull_number,
                 body: [
                   `👋 Thanks for contributing to **MIWeather**, @${author}!`,
                   ``,
-                  `### Quick PR Checklist`,
+                  `### Quick PR Checklist & Review Guidelines`,
+                  `- **Mandatory \`changelog.tsx\` Entry:** Every PR must add a new entry to \`changelog.tsx\` before merging. If omitted, this PR will be tagged with **\`CHANGES REQUESTED\`** and blocked from merging until added (PRs left unfixed with \`CHANGES REQUESTED\` for 10 days are automatically closed).`,
                   `- **Linked Issue:** If this fixes an open issue, make sure you included \`Fixes #<issue-number>\` in your PR description.`,
-                  `- **Code Style:** Ensure TypeScript compiles cleanly and Prettier/ESLint checks pass.`,
-                  `- **Live Deployment:** Because merges to \`main\` automatically deploy to [miweatherapp.lovable.app](https://lovable.app), a maintainer will review your changes before merging.`,
+                  `- **Code Style:** Ensure TypeScript compiles cleanly, Prettier/ESLint checks pass, and no debug logs (\`console.log\`), \`TODO\` comments, or hardcoded keys are left behind.`,
+                  `- **AI & Maintainer Review:** \`@coderabbitai\` will automatically review your code. Because merges to \`main\` automatically deploy to [miweatherapp.lovable.app](https://lovable.app), a maintainer will review your changes before merging.`,
                   ``,
-                  `See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) for setup details and guidelines.`
+                  `See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) for setup details and formatting examples.`
                 ].join('\n')
               });
+            }
+
+            // 2. Trigger CodeRabbit on newly opened, reopened, or ready PRs
+            if (['opened', 'reopened', 'ready_for_review'].includes(action)) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pull_number,
+                body: '@coderabbitai review'
+              });
+            }
+
+            // 3. Wait briefly for GitHub to compute mergeability, then fetch PR & changed files
+            await new Promise(r => setTimeout(r, 4000));
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100
+            });
+
+            const reasons = [];
+            const labelsToAdd = new Set();
+            const titleAndBody = `${pr.title}\n${pr.body || ''}`.toLowerCase();
+            let missingChangelog = false;
+
+            // --- MANDATORY CHECK: changelog.tsx ---
+            const hasChangelogUpdate = files.some(f => f.filename.toLowerCase().endsWith('changelog.tsx'));
+            if (!hasChangelogUpdate) {
+              missingChangelog = true;
+              reasons.push('**Missing `changelog.tsx` entry:** Every PR must include an updated entry in `changelog.tsx` before merging.');
+              labelsToAdd.add('CHANGES REQUESTED');
+            } else {
+              // Automatically remove CHANGES REQUESTED once the contributor adds changelog.tsx
+              const hasChangesRequested = pr.labels.some(l => l.name === 'CHANGES REQUESTED');
+              if (hasChangesRequested) {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: pull_number,
+                  name: 'CHANGES REQUESTED'
+                }).catch(() => {});
+              }
+            }
+
+            // --- AUTO-DETECT PR TYPE LABELS ---
+            if (/\b(fix|bug|error|crash|issue|hotfix|patch)\b/.test(titleAndBody)) {
+              labelsToAdd.add('bug');
+            }
+            if (/\b(feat|feature|add|new|enhancement|update|improve)\b/.test(titleAndBody)) {
+              labelsToAdd.add('enhancement');
+            }
+            if (/\b(doc|readme|typo|comment)\b/.test(titleAndBody) || files.every(f => f.filename.endsWith('.md'))) {
+              labelsToAdd.add('documentation');
+            }
+            if (files.some(f => /(package\.json|package-lock\.json|requirements\.txt|Cargo\.toml|go\.mod|pom\.xml)/.test(f.filename))) {
+              labelsToAdd.add('dependencies');
+            }
+            if (files.some(f => f.filename.startsWith('.github/'))) {
+              labelsToAdd.add('ci/cd');
+            }
+
+            // --- CONDITION A: Merge Conflicts ---
+            if (pr.mergeable === false) {
+              reasons.push('**Merge conflicts** detected with the base branch.');
+            }
+
+            // --- CONDITION B: Sensitive File Types & Paths ---
+            const flaggedExtensions = ['.sql', '.sh', '.env', '.pem', '.key', '.yml', '.yaml', '.dockerfile'];
+            const flaggedPaths = ['.github/', 'auth', 'security', 'config', 'database', 'migration'];
+
+            const matchedFiles = files
+              .map(f => f.filename)
+              .filter(name => {
+                const lower = name.toLowerCase();
+                return flaggedExtensions.some(ext => lower.endsWith(ext)) ||
+                       flaggedPaths.some(path => lower.includes(path));
+              });
+
+            if (matchedFiles.length > 0) {
+              reasons.push(`**Sensitive file types or paths modified:** \`${matchedFiles.join('`, `')}\``);
+            }
+
+            // --- CONDITION C: Deep Code Search Inside Added Diffs ---
+            const codeRules = [
+              { label: 'Hardcoded secret / API key / password', regex: /(api[_-]?key|secret|password|token|private[_-]?key)\s*[:=]\s*['"][^'"]+['"]/i },
+              { label: 'TODO / FIXME / HACK left in code', regex: /\b(TODO|FIXME|HACK|XXX)\b/ },
+              { label: 'Destructive SQL or shell command', regex: /\b(DROP\s+TABLE|TRUNCATE\s+TABLE|DELETE\s+FROM|rm\s+-rf|eval\(|exec\()\b/i },
+              { label: 'Debug logging left in code', regex: /\b(console\.log|print\(|debugger)\b/ },
+              { label: 'Disabled security / SSL / linter check', regex: /(ssl[_-]?verify\s*[:=]\s*false|rejectUnauthorized\s*:\s*false|@ts-ignore|eslint-disable|noqa)/i }
+            ];
+
+            const foundInCode = [];
+            for (const file of files) {
+              if (!file.patch) continue;
+              const addedLines = file.patch
+                .split('\n')
+                .filter(line => line.startsWith('+') && !line.startsWith('+++'))
+                .join('\n');
+
+              for (const rule of codeRules) {
+                if (rule.regex.test(addedLines)) {
+                  foundInCode.push(`${rule.label} in \`${file.filename}\``);
+                  if (rule.label.includes('secret') || rule.label.includes('security')) {
+                    labelsToAdd.add('security');
+                  }
+                }
+              }
+            }
+
+            if (foundInCode.length > 0) {
+              const uniqueMatches = [...new Set(foundInCode)];
+              reasons.push(`**Flagged patterns found inside code changes:**\n  - ${uniqueMatches.join('\n  - ')}`);
+            }
+
+            // --- CONDITION D: Large PR Size ---
+            const totalChanges = pr.additions + pr.deletions;
+            if (totalChanges > 300) {
+              reasons.push(`**Large PR:** ${totalChanges} lines changed across ${files.length} file(s).`);
+            }
+
+            // --- APPLY LABELS & POST FLAGGED REVIEW COMMENT ---
+            if (reasons.length > 0) {
+              labelsToAdd.add('review-required (ai triggered)');
+
+              const bulletList = reasons.map(r => `- ${r}`).join('\n');
+              let commentBody = `Hi! This PR has been flagged for further review because of the following reasons:\n\n${bulletList}`;
+
+              if (missingChangelog) {
+                const formattedDate = new Date().toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                });
+                const cleanTitle = pr.title.replace(/"/g, '\\"');
+
+                commentBody += [
+                  ``,
+                  `### How to Fix the Missing Changelog`,
+                  `Your PR is still open! Please add a new entry at the top of **\`changelog.tsx\`** using this exact format:`,
+                  `\`\`\`tsx`,
+                  `{`,
+                  `  version: "5.3.4", // Bump from the latest version in changelog.tsx`,
+                  `  date: "${formattedDate}",`,
+                  `  status: ["feature"], // e.g., "feature", "fix", "improvement", "accessibility"`,
+                  `  title: "${cleanTitle}",`,
+                  `  description: "One-sentence summary of what was added or fixed.",`,
+                  `  bullets: [`,
+                  `    "First specific detail about the change.",`,
+                  `    "Second specific detail about how users interact with it."`,
+                  `  ],`,
+                  `},`,
+                  `\`\`\``,
+                  `Once you push your \`changelog.tsx\` update to this branch, the **\`CHANGES REQUESTED\`** label will automatically clear! *(Note: PRs left with \`CHANGES REQUESTED\` and no activity for 10 days are automatically closed, though you can reopen anytime.)*`
+                ].join('\n');
+              }
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pull_number,
+                body: commentBody
+              });
+            }
+
+            if (labelsToAdd.size > 0) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pull_number,
+                labels: [...labelsToAdd]
+              });
+            }
+
+            // --- FAIL GATE CHECK IF changelog.tsx IS MISSING ---
+            if (missingChangelog) {
+              core.setFailed('Missing required changelog.tsx update.');
             }
