@@ -1,0 +1,33 @@
+name: Daily Data Backup
+
+on:
+  schedule:
+    # Runs at 12:00 AM EST (5:00 AM UTC). Use '0 0 * * *' if you prefer 12:00 AM UTC.
+    - cron: '0 5 * * *'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  daily-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Signal Start to Hyperping
+        run: |
+          # Replace YOUR_BACKUP_TOKEN_ID with your new Hyperping token
+          curl -fsS https://hc.hyperping.io/YOUR_BACKUP_TOKEN_ID/start
+
+      - name: Run Daily Backup Tasks
+        run: |
+          echo "Starting daily backup at $(date -u)"
+          # Example backup step: snapshotting data or exporting state
+          # Add your custom backup command or script here (e.g., ./scripts/backup.sh)
+          sleep 2
+          echo "Backup completed successfully."
+
+      - name: Ping Hyperping Heartbeat (Success)
+        if: success()
+        run: |
+          # Replace YOUR_BACKUP_TOKEN_ID with your new Hyperping token
+          curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd
