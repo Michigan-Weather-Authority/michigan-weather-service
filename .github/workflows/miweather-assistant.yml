@@ -1,0 +1,74 @@
+name: MIWeather GitHub Assistant
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  assistant:
+    # Runs only for /mw or /miweather-gh comments, and only for trusted users
+    if: |
+      (startsWith(github.event.comment.body, '/mw') || startsWith(github.event.comment.body, '/miweather-gh')) &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Ask Gemini
+        id: gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          # Only accept exactly /mw or /miweather-gh (not /mwxyz)
+          if ! [[ "$COMMENT_BODY" =~ ^/(miweather-gh|mw)([[:space:]]|$) ]]; then
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "valid=true" >> "$GITHUB_OUTPUT"
+
+          QUESTION=$(printf '%s' "$COMMENT_BODY" | sed -E 's#^/(miweather-gh|mw)##')
+
+          PROMPT=$(printf 'You are MIWeather GitHub Assistant, a helpful assistant for the michigan-weather-service repository. Answer clearly and concisely in Markdown.\n\nIssue title: %s\n\nIssue description:\n%s\n\nRequest:\n%s' \
+            "$ISSUE_TITLE" "$ISSUE_BODY" "$QUESTION")
+
+          PAYLOAD=$(jq -n --arg p "$PROMPT" '{contents:[{parts:[{text:$p}]}]}')
+
+          RESPONSE=$(curl -sS -X POST \
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+            -H "Content-Type: application/json" \
+            -H "x-goog-api-key: $GEMINI_API_KEY" \
+            -d "$PAYLOAD")
+
+          REPLY=$(echo "$RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty')
+
+          if [ -z "$REPLY" ]; then
+            REPLY="Sorry, I couldn't get a response from Gemini right now (it may be rate-limited). Please try again later."
+            echo "$RESPONSE" | jq -r '.error.message // empty' >&2
+          fi
+
+          {
+            echo "reply<<EOF_REPLY"
+            echo "$REPLY"
+            echo "EOF_REPLY"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create assistant token
+        if: steps.gemini.outputs.valid == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ASSISTANT_APP_ID }}
+          private-key: ${{ secrets.ASSISTANT_APP_PRIVATE_KEY }}
+
+      - name: Post reply
+        if: steps.gemini.outputs.valid == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPLY: ${{ steps.gemini.outputs.reply }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" \
+            --repo "${{ github.repository }}" \
+            --body "$(printf '%s\n\n---\n<sub>Automated reply from MIWeather GitHub Assistant, powered by Gemini. It can make mistakes, so please double-check.</sub>' "$REPLY")"
