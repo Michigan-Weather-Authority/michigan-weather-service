@@ -1,4 +1,4 @@
-name: PR Gate & Contributor Welcome
+name: PR Gate
 
 on:
   pull_request_target:
@@ -14,7 +14,7 @@ jobs:
     name: pr-gate
     runs-on: ubuntu-latest
     steps:
-      - name: Welcome Contributor, Trigger CodeRabbit, Check Changelog & Label
+      - name: Welcome Contributor, Trigger CodeRabbit, Deep-Scan Code & Label
         id: gate
         uses: actions/github-script@v7
         with:
@@ -44,7 +44,7 @@ jobs:
               });
             }
 
-            // 2. Trigger CodeRabbit on newly opened, reopened, or ready PRs
+            // 2. Trigger CodeRabbit AI Review
             if (['opened', 'reopened', 'ready_for_review'].includes(action)) {
               await github.rest.issues.createComment({
                 owner,
@@ -76,7 +76,7 @@ jobs:
               reasons.push('**Missing `changelog.tsx` entry:** Every PR must include an updated entry in `changelog.tsx` before merging.');
               labelsToAdd.add('CHANGES REQUESTED');
             } else {
-              // Automatically remove CHANGES REQUESTED once the contributor adds changelog.tsx
+              // Automatically clear CHANGES REQUESTED once changelog.tsx is updated
               const hasChangesRequested = pr.labels.some(l => l.name === 'CHANGES REQUESTED');
               if (hasChangesRequested) {
                 await github.rest.issues.removeLabel({
@@ -126,13 +126,15 @@ jobs:
               reasons.push(`**Sensitive file types or paths modified:** \`${matchedFiles.join('`, `')}\``);
             }
 
-            // --- CONDITION C: Deep Code Search Inside Added Diffs ---
+            // --- CONDITION C: Deep Code Inspection Across Every Changed File ---
             const codeRules = [
               { label: 'Hardcoded secret / API key / password', regex: /(api[_-]?key|secret|password|token|private[_-]?key)\s*[:=]\s*['"][^'"]+['"]/i },
               { label: 'TODO / FIXME / HACK left in code', regex: /\b(TODO|FIXME|HACK|XXX)\b/ },
               { label: 'Destructive SQL or shell command', regex: /\b(DROP\s+TABLE|TRUNCATE\s+TABLE|DELETE\s+FROM|rm\s+-rf|eval\(|exec\()\b/i },
               { label: 'Debug logging left in code', regex: /\b(console\.log|print\(|debugger)\b/ },
-              { label: 'Disabled security / SSL / linter check', regex: /(ssl[_-]?verify\s*[:=]\s*false|rejectUnauthorized\s*:\s*false|@ts-ignore|eslint-disable|noqa)/i }
+              { label: 'Disabled security / SSL / linter check', regex: /(ssl[_-]?verify\s*[:=]\s*false|rejectUnauthorized\s*:\s*false|@ts-ignore|eslint-disable|noqa)/i },
+              { label: 'Unsafe HTML injection (dangerouslySetInnerHTML / innerHTML)', regex: /\b(dangerouslySetInnerHTML|innerHTML\s*=)\b/ },
+              { label: 'External fetch / API endpoint change', regex: /\b(fetch\(|axios\.|api\.weather\.gov|open-meteo\.com)\b/i }
             ];
 
             const foundInCode = [];
@@ -146,7 +148,7 @@ jobs:
               for (const rule of codeRules) {
                 if (rule.regex.test(addedLines)) {
                   foundInCode.push(`${rule.label} in \`${file.filename}\``);
-                  if (rule.label.includes('secret') || rule.label.includes('security')) {
+                  if (rule.label.includes('secret') || rule.label.includes('security') || rule.label.includes('Unsafe HTML')) {
                     labelsToAdd.add('security');
                   }
                 }
@@ -164,7 +166,7 @@ jobs:
               reasons.push(`**Large PR:** ${totalChanges} lines changed across ${files.length} file(s).`);
             }
 
-            // --- APPLY LABELS & POST FLAGGED REVIEW COMMENT ---
+            // --- APPLY review-required (ai triggered) & OTHER LABELS + COMMENT ---
             if (reasons.length > 0) {
               labelsToAdd.add('review-required (ai triggered)');
 
