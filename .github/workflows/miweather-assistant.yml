@@ -6,10 +6,13 @@ on:
 
 jobs:
   assistant:
-    # Runs for /mw, /mg, or /miweather-gh comments anywhere at the start of a line (ignoring leading spaces/newlines)
-    # and avoids infinite loops from the bot's own replies
+    # Runs only for /mw, /mg, or /miweather-gh comments from 404henryyynotfound or trusted repo members/collaborators
     if: |
       github.event.comment.user.type != 'Bot' &&
+      (
+        github.event.comment.user.login == '404henryyynotfound' ||
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      ) &&
       (
         contains(github.event.comment.body, '/mw') ||
         contains(github.event.comment.body, '/mg') ||
@@ -45,16 +48,21 @@ jobs:
           PAYLOAD=$(jq -n --arg p "$PROMPT" '{contents:[{parts:[{text:$p}]}]}')
 
           RESPONSE=$(curl -sS -X POST \
-            "https://googleapis.com" \
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
             -H "Content-Type: application/json" \
             -H "x-goog-api-key: $GEMINI_API_KEY" \
             -d "$PAYLOAD")
 
-          REPLY=$(echo "$RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty')
+          if echo "$RESPONSE" | jq -e . >/dev/null 2>&1; then
+            REPLY=$(echo "$RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty')
+          else
+            REPLY=""
+            echo "Non-JSON response received: $RESPONSE" >&2
+          fi
 
           if [ -z "$REPLY" ]; then
             REPLY="Sorry, I couldn't get a response from Gemini right now (it may be rate-limited). Please try again later."
-            echo "$RESPONSE" | jq -r '.error.message // empty' >&2
+            echo "$RESPONSE" | jq -r '.error.message // empty' >&2 || true
           fi
 
           {
