@@ -29,5 +29,4 @@ jobs:
       - name: Ping Hyperping Heartbeat (Success)
         if: success()
         run: |
-          # Replace YOUR_BACKUP_TOKEN_ID with your new Hyperping token
           curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd
