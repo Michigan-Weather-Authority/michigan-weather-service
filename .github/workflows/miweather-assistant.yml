@@ -2,18 +2,24 @@ name: MIWeather GitHub Assistant
 
 on:
   issue_comment:
-    types: [created]
+    types: [created, edited]
 
 jobs:
   assistant:
-    # Runs only for /mw, /mg, or /miweather-gh comments
+    # Runs for /mw, /mg, or /miweather-gh comments anywhere at the start of a line (ignoring leading spaces/newlines)
+    # and avoids infinite loops from the bot's own replies
     if: |
-      startsWith(github.event.comment.body, '/mw') ||
-      startsWith(github.event.comment.body, '/mg') ||
-      startsWith(github.event.comment.body, '/miweather-gh')
+      github.event.comment.user.type != 'Bot' &&
+      (
+        contains(github.event.comment.body, '/mw') ||
+        contains(github.event.comment.body, '/mg') ||
+        contains(github.event.comment.body, '/miweather-gh')
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: write
+      pull-requests: write
     steps:
       - name: Ask Gemini
         id: gemini
@@ -23,14 +29,15 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
-          # Only accept exactly /mw, /mg, or /miweather-gh (not /mwxyz)
-          if ! [[ "$COMMENT_BODY" =~ ^/(miweather-gh|mw|mg)([[:space:]]|$) ]]; then
+          # Trim leading whitespace/newlines and verify command is /mw, /mg, or /miweather-gh
+          TRIMMED_BODY=$(printf '%s' "$COMMENT_BODY" | sed -e 's/^[[:space:]]*//')
+          if ! [[ "$TRIMMED_BODY" =~ ^/(miweather-gh|mw|mg)([[:space:]]|$) ]]; then
             echo "valid=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "valid=true" >> "$GITHUB_OUTPUT"
 
-          QUESTION=$(printf '%s' "$COMMENT_BODY" | sed -E 's#^/(miweather-gh|mw|mg)##')
+          QUESTION=$(printf '%s' "$TRIMMED_BODY" | sed -E 's#^/(miweather-gh|mw|mg)##')
 
           PROMPT=$(printf 'You are MIWeather GitHub Assistant, a helpful assistant for the michigan-weather-service repository. Answer clearly and concisely in Markdown.\n\nIssue title: %s\n\nIssue description:\n%s\n\nRequest:\n%s' \
             "$ISSUE_TITLE" "$ISSUE_BODY" "$QUESTION")
@@ -38,7 +45,7 @@ jobs:
           PAYLOAD=$(jq -n --arg p "$PROMPT" '{contents:[{parts:[{text:$p}]}]}')
 
           RESPONSE=$(curl -sS -X POST \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
+            "https://googleapis.com" \
             -H "Content-Type: application/json" \
             -H "x-goog-api-key: $GEMINI_API_KEY" \
             -d "$PAYLOAD")
