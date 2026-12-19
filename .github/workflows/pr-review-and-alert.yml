@@ -198,7 +198,7 @@ jobs:
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
-          server_port: 465
+          server_port: 587
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
           subject: "[PR Flagged for Review] #${{ github.event.pull_request.number }}: ${{ steps.check_pr.outputs.pr_title }}"
