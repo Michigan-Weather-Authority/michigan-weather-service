@@ -1,8 +1,8 @@
 name: Auto CodeRabbit, Auto-Label & Email Alert
 
 on:
-  pull_request:
-    types: [opened, synchronize, ready_for_review]
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   pull-requests: write
@@ -13,7 +13,7 @@ jobs:
   review-and-check:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger CodeRabbit, Scan Diffs, Label & Flag PR
+      - name: Trigger CodeRabbit, Check Changelog, Scan Diffs & Label
         id: check_pr
         uses: actions/github-script@v7
         with:
@@ -21,8 +21,8 @@ jobs:
             const { owner, repo } = context.repo;
             const pull_number = context.issue.number;
 
-            // 1. Trigger CodeRabbit on newly opened or ready PRs
-            if (context.payload.action === 'opened' || context.payload.action === 'ready_for_review') {
+            // 1. Trigger CodeRabbit on newly opened, reopened, or ready PRs
+            if (['opened', 'reopened', 'ready_for_review'].includes(context.payload.action)) {
               await github.rest.issues.createComment({
                 owner,
                 repo,
@@ -44,6 +44,26 @@ jobs:
             const reasons = [];
             const labelsToAdd = new Set();
             const titleAndBody = `${pr.title}\n${pr.body || ''}`.toLowerCase();
+            let missingChangelog = false;
+
+            // --- MANDATORY CHECK: changelog.tsx Entry ---
+            const hasChangelogUpdate = files.some(f => f.filename.toLowerCase().endsWith('changelog.tsx'));
+            if (!hasChangelogUpdate) {
+              missingChangelog = true;
+              reasons.push('**Missing `changelog.tsx` entry:** Every PR must include an updated entry in `changelog.tsx` describing the change.');
+              labelsToAdd.add('CHANGES REQUESTED');
+            } else {
+              // If they added changelog.tsx in a follow-up commit, automatically remove CHANGES REQUESTED!
+              const hasChangesRequested = pr.labels.some(l => l.name === 'CHANGES REQUESTED');
+              if (hasChangesRequested) {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: pull_number,
+                  name: 'CHANGES REQUESTED'
+                }).catch(() => {});
+              }
+            }
 
             // --- AUTO-DETECT PR TYPE LABELS ---
             if (/\b(fix|bug|error|crash|issue|hotfix|patch)\b/.test(titleAndBody)) {
@@ -83,7 +103,7 @@ jobs:
               reasons.push(`**Sensitive file types or paths modified:** \`${matchedFiles.join('`, `')}\``);
             }
 
-            // --- CONDITION C: Deep Code Search Inside Added Diffs (Everywhere) ---
+            // --- CONDITION C: Deep Code Search Inside Added Diffs ---
             const codeRules = [
               { label: 'Hardcoded secret / API key / password', regex: /(api[_-]?key|secret|password|token|private[_-]?key)\s*[:=]\s*['"][^'"]+['"]/i },
               { label: 'TODO / FIXME / HACK left in code', regex: /\b(TODO|FIXME|HACK|XXX)\b/ },
@@ -94,8 +114,7 @@ jobs:
 
             const foundInCode = [];
             for (const file of files) {
-              if (!file.patch) continue; // Skip binary files
-              // Only inspect newly added lines (lines starting with '+', excluding '+++')
+              if (!file.patch) continue;
               const addedLines = file.patch
                 .split('\n')
                 .filter(line => line.startsWith('+') && !line.startsWith('+++'))
@@ -122,12 +141,28 @@ jobs:
               reasons.push(`**Large PR:** ${totalChanges} lines changed across ${files.length} file(s).`);
             }
 
-            // --- APPLY LABELS, POST COMMENT & PREPARE EMAIL ---
+            // --- APPLY LABELS, POST HELPFUL COMMENT & PREPARE EMAIL ---
             if (reasons.length > 0) {
               labelsToAdd.add('review-required (ai triggered)');
 
               const bulletList = reasons.map(r => `- ${r}`).join('\n');
-              const commentBody = `Hi! This PR has been flagged for further review because of the following reasons:\n\n${bulletList}`;
+              let commentBody = `Hi! This PR has been flagged for further review because of the following reasons:\n\n${bulletList}`;
+
+              if (missingChangelog) {
+                commentBody += [
+                  ``,
+                  `### How to Fix the Missing Changelog`,
+                  `Your PR is still open! Just open **\`changelog.tsx\`** in your branch and add a brief entry describing your update at the top of the changelog list, for example:`,
+                  `\`\`\`tsx`,
+                  `{`,
+                  `  date: "${new Date().toISOString().split('T')[0]}",`,
+                  `  title: "${pr.title.replace(/"/g, '\\"')}",`,
+                  `  description: "Brief summary of what was added or fixed."`,
+                  `}`,
+                  `\`\`\``,
+                  `Once you commit your \`changelog.tsx\` update to this branch, the **\`CHANGES REQUESTED\`** label will automatically clear! *(Note: PRs left with \`CHANGES REQUESTED\` and no activity for 10 days are automatically closed, though you can reopen anytime.)*`
+                ].join('\n');
+              }
 
               await github.rest.issues.createComment({
                 owner,
@@ -153,11 +188,16 @@ jobs:
               });
             }
 
+            // --- FAIL CHECK IF changelog.tsx IS MISSING (BLOCKS MERGE VIA BRANCH PROTECTION) ---
+            if (missingChangelog) {
+              core.setFailed('Missing required changelog.tsx update.');
+            }
+
       - name: Send Email Alert for Further Review
-        if: steps.check_pr.outputs.needs_email == 'true'
+        if: always() && steps.check_pr.outputs.needs_email == 'true'
         uses: dawidd6/action-send-mail@v3
         with:
-          server_address: gmail.com
+          server_address: smtp.gmail.com
           server_port: 465
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
