@@ -2,10 +2,13 @@ name: Daily Data Backup
 
 on:
   schedule:
-    # 0 5 * * * is 12:00 AM midnight Michigan Time (EST / UTC-5)
-    # (If your Hyperping schedule is set to UTC midnight, change this to: '0 0 * * *')
+    # Runs at 12:00 AM midnight Michigan Time (EST / UTC-5)
     - cron: '0 5 * * *'
-  workflow_dispatch: # Allows you to manually trigger it anytime from the Actions tab
+  workflow_dispatch: # Allows manual run anytime from the Actions tab
+
+# Grants permission to commit and push the backup back into the repository
+permissions:
+  contents: write
 
 jobs:
   daily-backup:
@@ -18,12 +21,44 @@ jobs:
         run: |
           curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd/start
 
-      - name: Run Daily Backup Tasks
+      - name: Create Daily Backup Archive
         run: |
-          echo "Daily backup started at $(date -u)"
-          # Add any custom backup or export commands here
-          sleep 2
-          echo "Daily backup finished at $(date -u)"
+          # 1. Determine Year, Month, and Day based on current date
+          YEAR=$(date +'%Y')
+          MONTH=$(date +'%m')
+          DAY=$(date +'%d')
+
+          TARGET_DIR="backups/$YEAR/$MONTH"
+          BACKUP_FILE="$TARGET_DIR/$DAY.tar.gz"
+
+          echo "Target backup location: $BACKUP_FILE"
+
+          # 2. Create the year and month folder structure
+          mkdir -p "$TARGET_DIR"
+
+          # 3. Create a clean archive of the project (excluding git history, node_modules, and past backups)
+          tar --exclude='.git' \
+              --exclude='node_modules' \
+              --exclude='backups' \
+              -czf "$BACKUP_FILE" .
+
+          echo "Backup file created ($(du -h "$BACKUP_FILE" | cut -f1))"
+
+      - name: Commit and Push Backup to Repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Stage only the new backup folder
+          git add backups/
+          
+          # Only commit and push if a change exists
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Automated daily backup: $(date +'%Y-%m-%d')"
+            git push
+          fi
 
       - name: Ping Hyperping Heartbeat (Success)
         if: success()
