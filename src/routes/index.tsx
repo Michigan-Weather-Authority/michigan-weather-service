@@ -429,10 +429,12 @@ function HomePage() {
         <Link to="/" aria-current="page" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-400/30 transition">
           <Sun className="h-4 w-4 shrink-0" /> Overview
         </Link>
-        <Link to="/develop" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <Link to="/develop" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
           <Cloud className="h-4 w-4 shrink-0" /> For Developers
-          <Link to="/contributors" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
+        </Link>
+        <Link to="/contributors" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
           <Cloud className="h-4 w-4 shrink-0" /> Contributors and Staff
+        </Link>
         <Link to="/ai" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
           <Sparkles className="h-4 w-4 shrink-0 text-sky-400" /> MIWeather Assistant
         </Link>
