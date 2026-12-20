@@ -14,7 +14,7 @@ jobs:
     name: pr-gate
     runs-on: ubuntu-latest
     steps:
-      - name: Welcome Contributor, Trigger CodeRabbit, Deep-Scan Code & Label
+      - name: Welcome Contributor, Deep-Scan Code & Label
         id: gate
         uses: actions/github-script@v7
         with:
@@ -37,24 +37,14 @@ jobs:
                   `- **Mandatory \`changelog.tsx\` Entry:** Every PR must add a new entry to \`changelog.tsx\` before merging. If omitted, this PR will be tagged with **\`CHANGES REQUESTED\`** and blocked from merging until added (PRs left unfixed with \`CHANGES REQUESTED\` for 10 days are automatically closed).`,
                   `- **Linked Issue:** If this fixes an open issue, make sure you included \`Fixes #<issue-number>\` in your PR description.`,
                   `- **Code Style:** Ensure TypeScript compiles cleanly, Prettier/ESLint checks pass, and no debug logs (\`console.log\`), \`TODO\` comments, or hardcoded keys are left behind.`,
-                  `- **AI & Maintainer Review:** \`@coderabbitai\` will automatically review your code. Because merges to \`main\` automatically deploy to [miweatherapp.lovable.app](https://lovable.app), a maintainer will review your changes before merging.`,
+                  `- **Maintainer Review:** Because merges to \`main\` automatically deploy to [miweatherapp.lovable.app](https://lovable.app), a maintainer will review your changes before merging.`,
                   ``,
                   `See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) for setup details and formatting examples.`
                 ].join('\n')
               });
             }
 
-            // 2. Trigger CodeRabbit AI Review
-            if (['opened', 'reopened', 'ready_for_review'].includes(action)) {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: pull_number,
-                body: '@coderabbitai review'
-              });
-            }
-
-            // 3. Wait briefly for GitHub to compute mergeability, then fetch PR & changed files
+            // 2. Wait briefly for GitHub to compute mergeability, then fetch PR & changed files
             await new Promise(r => setTimeout(r, 4000));
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
             const files = await github.paginate(github.rest.pulls.listFiles, {
