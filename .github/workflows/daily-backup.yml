@@ -24,7 +24,7 @@ jobs:
 
       - name: Signal Start to Hyperping
         run: |
-          curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd
+          curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd/start
 
       - name: Create Daily Backup Archive
         run: |
@@ -33,15 +33,14 @@ jobs:
           MONTH=$(date +'%m')
           DAY=$(date +'%d')
 
-          TARGET_DIR="backups/$YEAR/$MONTH"
+          TARGET_DIR="/tmp/backups/$YEAR/$MONTH"
           BACKUP_FILE="$TARGET_DIR/$DAY.tar.gz"
 
-          echo "Target backup location: $BACKUP_FILE"
+          echo "Target backup location: backups/$YEAR/$MONTH/$DAY.tar.gz"
 
-          # 2. Create the year and month folder structure
+          # 2. Create the archive in /tmp so switching branches stays clean
           mkdir -p "$TARGET_DIR"
 
-          # 3. Create a clean archive of the project (excluding git history, node_modules, and past backups)
           tar --exclude='.git' \
               --exclude='node_modules' \
               --exclude='backups' \
@@ -52,18 +51,29 @@ jobs:
       - name: Commit and Push Backup to Repository
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@github.com"
 
-          # Stage only the new backup folder
+          # Switch to existing 'backups' branch or create an orphan branch if it doesn't exist yet
+          if git ls-remote --exit-code --heads origin backups >/dev/null 2>&1; then
+            git fetch origin backups
+            git checkout -B backups origin/backups
+          else
+            git checkout --orphan backups
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          # Move the archive from /tmp into the backups branch
+          mkdir -p backups
+          cp -r /tmp/backups/* backups/
+
+          # Stage only the backup folder
           git add backups/
-          
-          # Only commit and push if a change exists
+
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
             git commit -m "Automated daily backup: $(date +'%Y-%m-%d')"
-            git pull --rebase origin main
-            git push origin main
+            git push origin backups
           fi
 
       - name: Ping Hyperping Heartbeat (Success)
