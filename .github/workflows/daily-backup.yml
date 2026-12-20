@@ -19,7 +19,7 @@ jobs:
 
       - name: Signal Start to Hyperping
         run: |
-          curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd/start
+          curl -fsS https://hc.hyperping.io/tok_HexfMCZywBUruVo2aW0OCSPd
 
       - name: Create Daily Backup Archive
         run: |
