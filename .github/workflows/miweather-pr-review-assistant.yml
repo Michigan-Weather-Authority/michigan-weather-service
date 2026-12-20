@@ -25,7 +25,7 @@ jobs:
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.PR_REVIEW_APP_ID }}
-          private-key: ${{ secrets.PR_REVIEW_APP_PRIVATE_KEY }}
+          private-key: ${{ secrets.PR_REVIEW_APP_PRIVATE_ID }}
 
       - name: Review with Gemini
         id: review
