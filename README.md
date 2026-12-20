@@ -53,7 +53,6 @@
 | :--- | :--- | :--- |
 | **All Systems (Hyperping)** | [![Hyperping Status](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmiweather.hyperping.app%2Fapi%2Fstatus&query=%24.message&label=System%20Status&color=059669&logo=statuspage&logoColor=white)](https://miweather.hyperping.app) | [Public Status Page](https://miweather.hyperping.app) |
 | **Daily Data Backup CRON** | [![Daily Backup](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/daily-backup.yml/badge.svg)](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/daily-backup.yml) | Runs 12:00 AM EST (`0 5 * * *`) |
-| **NWS Alert Sync CRON** | [![NWS Sync](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/healthcheck.yml/badge.svg)](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/healthcheck.yml) | Runs Hourly (`0 * * * *`) |
 
 <!-- INCIDENTS:START -->
 <!-- INCIDENTS:END -->
