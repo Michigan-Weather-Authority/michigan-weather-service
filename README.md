@@ -1,3 +1,5 @@
+<div align="center">
+
 <img width="1920" height="1080" alt="Screenshot 2026-12-18 12 50 35 PM" src="https://github.com/user-attachments/assets/001b6fc4-ac3c-4be4-8d02-92a9c6e72e2e" />
 
 # MIWeather
@@ -11,9 +13,9 @@
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/Michigan-Weather-Authority/michigan-weather-service/build.yml?logo=github&label=BUILD%20STATUS)
 ![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/Michigan-Weather-Authority/michigan-weather-service/latest/main)
 ![GitHub License](https://img.shields.io/github/license/Michigan-Weather-Authority/michigan-weather-service)
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmiweather.instatus.com%2Fsummary.json&query=%24.page.status&label=Status)
+[![Hyperping Status](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmiweather.hyperping.app%2Fapi%2Fstatus&query=%24.message&label=Status&color=059669&logo=statuspage&logoColor=white)](https://miweather.hyperping.app)
 ![GitHub top language](https://img.shields.io/github/languages/top/Michigan-Weather-Authority/michigan-weather-service)
-![Static Badge](https://img.shields.io/badge/AI_Assistant-Hailey_(Gemini)-8e75b2?logo=googlegemini&logoColor=white)
+![Static Badge](https://img.shields.io/badge/AI_Assistant-MIWeather_Assistant_(Gemini)-8e75b2?logo=googlegemini&logoColor=white)
 ![Static Badge](https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb)
 ![Static Badge](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?logo=tailwindcss&logoColor=white)
 ![Static Badge](https://img.shields.io/badge/PWA-Offline_Ready-16a34a?logo=pwa&logoColor=white)
@@ -41,10 +43,20 @@
 ![Static Badge](https://img.shields.io/badge/Notifications-Web_Push_Quiet_Hours-8b5cf6?logo=firebase&logoColor=yellow)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/Michigan-Weather-Authority/michigan-weather-service/pr-gate.yml?logo=github&label=PR%20Gate)
 
-
-
-
 </div>
+
+---
+
+### 📡 System Telemetry & Operational Health
+
+| Service / Monitor | Status | Telemetry |
+| :--- | :--- | :--- |
+| **All Systems (Hyperping)** | [![Hyperping Status](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmiweather.hyperping.app%2Fapi%2Fstatus&query=%24.message&label=System%20Status&color=059669&logo=statuspage&logoColor=white)](https://miweather.hyperping.app) | [Public Status Page](https://miweather.hyperping.app) |
+| **Daily Data Backup CRON** | [![Daily Backup](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/daily-backup.yml/badge.svg)](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/daily-backup.yml) | Runs 12:00 AM EST (`0 5 * * *`) |
+| **NWS Alert Sync CRON** | [![NWS Sync](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/healthcheck.yml/badge.svg)](https://github.com/Michigan-Weather-Authority/michigan-weather-service/actions/workflows/healthcheck.yml) | Runs Hourly (`0 * * * *`) |
+
+<!-- INCIDENTS:START -->
+<!-- INCIDENTS:END -->
 
 ---
 
@@ -58,7 +70,7 @@
 
 ## What It Does
 
-* **AI Weather Assistant (Hailey)** — Built-in AI assistant powered by Google Gemini for conversational Michigan forecast breakdowns, lake-effect interpretations, and personalized onboarding.
+* **MIWeather Assistant (`/ai`)** — Conversational AI weather assistant powered by Google Gemini for Michigan forecast breakdowns, lake-effect interpretations, and personalized onboarding.
 * **Role-Driven Dashboards** — Tailored metric cards and danger thresholds based on user roles:
   * **Agriculture:** Growing Degree Days (GDD), frost risk clocks, agricultural spray windows (wind & rain).
   * **Commuter:** Flash-freeze probability, bridge icing index, rush-hour road temperature alerts.
@@ -68,6 +80,8 @@
   * **Storm Spotter:** Convective parameters, SPC thunderstorm probabilities, and rapid report submission.
 * **Great Lakes Marine Hub (`/great-lakes`)** — Dedicated marine telemetry for Lake Superior, Lake Michigan, Lake Huron, Lake Erie, and Lake St. Clair with water temperatures, wave heights, and marine zone alerts.
 * **All-Michigan Snow Day Calculator (`/snow`)** — Calibrated school closure probabilities supporting every Michigan ZIP code (`48001`–`49971`), weighted by regional resilience (U.P., Northern Lower, West Michigan, Mid-Michigan, Metro Detroit).
+* **Ski & Winter Sports Hub (`/snow-report`)** — Live trail status, base depths, powder alerts, and localized forecasts for Michigan ski resorts.
+* **Aviation Weather (`/aviation`)** — Statewide airport METAR/TAF observations, flight categories, ceiling heights, and runway wind components.
 * **Multi-Tier Alert System & Interactive Map** — Unified visualization of:
   * Official National Weather Service (NWS) warnings, watches, and advisories.
   * Emergency Alert System (EAS) alerts.
@@ -75,12 +89,15 @@
   * **Outlooks:** Categorized risk outlooks (Severe, Winter, Lake-Effect Snow, Flood, Heat, Marine, Fire).
   * **Forecast Products:** Specialized zone discussions, lake-effect timing, and weekend outlooks.
   * Severity color-coding with distinct offshore marine zone polygon rendering.
-* **Spotter Network (`/reports`)** — Community storm reports with geotagged photo uploads, verification reactions, and moderation tools.
+* **Spotter Network (`/reports`)** — Community storm reports with geotagged photo uploads, credibility badges, and staff review tools.
 * **Role-Gated Command Console (`/command`)** — Secure, database role-gated dispatch console for staff:
   * Manual, EAS, Outlook, and Forecast issuance.
   * Marine zone and county multi-targeting.
   * Interactive polygon drawing and alert scheduling.
 * **Management Portal (`/management`)** — Real-time site status banners, incident alerts, and operational toggles.
+* **Public Status & Telemetry (`/status`)** — Independent status gateway routed to Hyperping for live uptime and monitor telemetry.
+* **Documentation & Support (`/docs`)** — User guides, glossary, alert category explanations, and support resources.
+* **Beta Tester Program (`/beta`)** — Application portal for MIWeather Certified Build Testers across Public, Closed, and Alpha channels.
 * **Customization & Themes** — Native MIWeather theme (lake teal, signal coral, graphite dark mode) with dynamic cloud-and-lightning SVG favicons and push quiet hours.
 * **Offline-Ready PWA** — Fully installable progressive web app with background push notifications and an emergency offline survival guide when connection drops.
 
