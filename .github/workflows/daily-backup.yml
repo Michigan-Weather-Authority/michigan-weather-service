@@ -10,12 +10,17 @@ on:
 permissions:
   contents: write
 
+# Prevents overlapping backup runs from colliding
+concurrency:
+  group: daily-backup
+  cancel-in-progress: false
+
 jobs:
   daily-backup:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Signal Start to Hyperping
         run: |
@@ -57,7 +62,8 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "Automated daily backup: $(date +'%Y-%m-%d')"
-            git push
+            git pull --rebase origin main
+            git push origin main
           fi
 
       - name: Ping Hyperping Heartbeat (Success)
