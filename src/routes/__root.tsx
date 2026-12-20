@@ -123,10 +123,24 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+                <Scripts />
         <script
-          src="https://api.dashboard.instatus.com/widget?host=mwa.instatus.com&code=b31c7503&locale=en"
-          async
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `
+              var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+              (function(){
+                var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+                s1.async=true;
+                s1.src='https://embed.tawk.to/6b2735808a3f2f43c2aeba62/1ka8ihvuj';
+                s1.charset='UTF-8';
+                s1.setAttribute('crossorigin','*');
+                s0.parentNode.insertBefore(s1,s0);
+              })();
+            `,
+          }}
         />
+
       </body>
     </html>
   );
