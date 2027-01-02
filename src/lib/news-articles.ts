@@ -73,6 +73,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
         heading: "What you need to do",
         paragraphs: [
           "Nothing, as long as your browser is up to date. Keep automatic updates on, and if you ever see a full-page security warning on MIWeather, don't click through it — let us know at greenhenry441@gmail.com.",
+          "View our live Security Center at /security for active advisories, our cryptographic inventory checklist, and the full 19-service audit table.",
         ],
       },
     ],
