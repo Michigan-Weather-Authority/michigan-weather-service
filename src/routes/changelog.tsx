@@ -92,6 +92,19 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+  {
+    version: "5.4.0",
+    date: "Jan 2, 2027",
+    status: ["feature", "security", "documentation"],
+    title: "MIWeather Newsroom & Quantum-Secure Roadmap",
+    description: "A new home for announcements, starting with our plan to go quantum-secure by March 15.",
+    bullets: [
+      "Added the /news Newsroom with a featured story, search, topic filters and reading times.",
+      "Article pages include a table of contents, copy-link sharing, a source list, a roadmap timeline and a live deadline countdown.",
+      "Published our first article on post-quantum cryptography and our March 15, 2027 quantum-secure deadline.",
+      "Added News to the desktop sidebar and the mobile menu.",
+    ],
+  },
       {
     version: "5.3.6",
     date: "Dec 19, 2026",

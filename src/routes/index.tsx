@@ -6,7 +6,7 @@ import {
   Thermometer, Sunrise, Eye, Gauge, Megaphone, ListOrdered,
   Sun, Activity, UserCircle2, FileText, LogIn, Sunset, Cloud,
   Bell, BellOff, ShieldAlert, Smartphone, Settings2, Mountain,
-  BookOpen, FlaskConical, Sparkles, Crosshair, ChevronRight,
+  BookOpen, FlaskConical, Sparkles, Crosshair, ChevronRight, Newspaper,
 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { MICHIGAN_CITIES, type MichiganCity } from "@/lib/michigan-cities";
@@ -470,6 +470,9 @@ function HomePage() {
         </Link>
         <Link to="/status" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
           <Activity className="h-4 w-4 shrink-0 text-emerald-400" /> Status
+        </Link>
+        <Link to="/news" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <Newspaper className="h-4 w-4 shrink-0" /> News
         </Link>
         <Link to="/docs" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
           <BookOpen className="h-4 w-4 shrink-0" /> Docs &amp; Help

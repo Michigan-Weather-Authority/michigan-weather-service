@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, Sun, AlertTriangle, FileText, Eye, Radio, Smartphone, Settings2, Camera, ScrollText, Waves, CloudSnow, Mountain, Sparkles } from "lucide-react";
+import { Menu, Sun, AlertTriangle, FileText, Eye, Radio, Smartphone, Settings2, Camera, ScrollText, Waves, CloudSnow, Mountain, Sparkles, Newspaper } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const LINKS = [
@@ -16,6 +16,7 @@ const LINKS = [
   { to: "/reports", label: "Spotter reports", Icon: Camera },
   { to: "/mobile", label: "iOS + Android", Icon: Smartphone },
   { to: "/settings", label: "Settings", Icon: Settings2 },
+  { to: "/news", label: "News", Icon: Newspaper },
   { to: "/changelog", label: "Changelog", Icon: ScrollText },
 ] as const;
 
