@@ -1,4 +1,4 @@
-// Newsroom articles. Kept small and static; move to a Cloud table if publishing from /management is needed.
+﻿// Newsroom articles. Kept small and static; move to a Cloud table if publishing from /management is needed.
 export type NewsSection = { heading: string; paragraphs: string[]; bullets?: string[] };
 export type NewsMilestone = { date: string; label: string; state: "done" | "in-progress" | "upcoming" };
 export type NewsSource = { label: string; url: string };
@@ -22,7 +22,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     slug: "post-quantum-cryptography",
     title: "MIWeather is going quantum-secure",
     summary:
-      "Why post-quantum cryptography matters, what browsers are changing in 2027, and our plan to be fully quantum-secure by March 15.",
+      "Why post-quantum cryptography matters, what browsers are changing in 2027, our January 2 external service audit, and our plan to be fully quantum-secure by March 15.",
     category: "Security",
     tags: ["PQC", "Encryption", "Browsers", "Roadmap"],
     date: "2027-01-02",
@@ -46,15 +46,27 @@ export const NEWS_ARTICLES: NewsArticle[] = [
         ],
       },
       {
+        heading: "Our January 2, 2027 service audit",
+        paragraphs: [
+          "We tested all 19 HTTPS services MIWeather relies on to check TLS 1.3 support, hybrid post-quantum key exchange (X25519MLKEM768), and certificate key types.",
+        ],
+        bullets: [
+          "13 of 19 endpoints already negotiate X25519MLKEM768 over TLS 1.3 — including MIWeather itself, NWS API and Radar, NOAA SPC, RainViewer, Windy, MDOT MiDrive, DTE, Consumers Energy, Google Gemini API, Lovable AI Gateway, Tawk.to, and Hyperping.",
+          "6 of 19 endpoints use TLS 1.3 without X25519MLKEM768 yet: NOAA NCEI, all four Open-Meteo APIs (forecast, geocoding, air quality, and archive), and Blitzortung lightning.",
+          "6 endpoints currently use ECDSA P-256 certificates that we're tracking ahead of renewal: MIWeather (expires Mar 9, 2027), RainViewer (Jan 24), Open-Meteo Archive (Feb 12), Tawk.to (Feb 15), Lovable AI Gateway (Feb 16), and Google Gemini API (Feb 22).",
+          "Browser Web Push notifications still use P-256 for VAPID and payload encryption because that is required by the current browser standard; we'll track future standard updates.",
+        ],
+      },
+      {
         heading: "Our commitment",
         paragraphs: [
           "We're treating March 15, 2027 as our deadline for MIWeather to be fully quantum-secure on every major browser — Chrome, Edge, Firefox and Safari — not just the one that announced the date first.",
         ],
         bullets: [
           "Every connection to MIWeather already uses hybrid post-quantum key exchange (X25519MLKEM768).",
-          "We're replacing certificates in our chain that use ECDSA P-256 keys before Chrome stops trusting them.",
+          "We're tracking certificate renewals across our host and external providers so ECDSA P-256 keys rotate cleanly before Chrome stops trusting them.",
           "We'll adopt Merkle Tree Certificates as certificate authorities make them available.",
-          "We're reviewing every outside service MIWeather talks to so weather data, alerts and sign-in stay protected end to end.",
+          "We'll re-audit all 19 external services after their February and March renewals.",
         ],
       },
       {
@@ -66,8 +78,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     ],
     milestones: [
       { date: "Jan 2, 2027", label: "Hybrid post-quantum key exchange active on all connections", state: "done" },
-      { date: "Jan 2027", label: "Audit certificate chain and connected services", state: "in-progress" },
-      { date: "Feb 2027", label: "Replace ECDSA P-256 certificates in our chain", state: "upcoming" },
+      { date: "Jan 2, 2027", label: "Audit certificate chain and all 19 connected services", state: "done" },
+      { date: "Feb 2027", label: "Verify renewed certificates replace ECDSA P-256 keys", state: "upcoming" },
       { date: "Mar 15, 2027", label: "Fully quantum-secure on Chrome, Edge, Firefox and Safari", state: "upcoming" },
     ],
     sources: [
