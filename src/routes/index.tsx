@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -53,7 +53,7 @@ export const Route = createFileRoute("/")({
   }),
   head: () => ({
     meta: [
-      { title: "MIWeather â€” Live Forecasts & Alerts" },
+      { title: "MIWeather — Live Forecasts & Alerts" },
       { name: "description", content: "Live weather, forecasts, alerts, air quality, and UV for every city in Michigan from the MIWeather." },
       { property: "og:title", content: "MIWeather" },
       { property: "og:description", content: "Live weather, forecasts, and alerts for every city in Michigan." },
@@ -367,7 +367,7 @@ function HomePage() {
         <div className="absolute -bottom-40 left-1/3 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[130px]" />
       </div>
 
-      {/* Header â€” Floating Glass Bar */}
+      {/* Header — Floating Glass Bar */}
       <header className="weather-header sticky top-0 z-50 px-3 sm:px-6 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-2">
         <div className="max-w-[1440px] mx-auto rounded-2xl border border-white/10 bg-[#0D1322]/75 backdrop-blur-2xl shadow-2xl shadow-black/40 px-4 py-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <Link to="/" className="flex min-w-0 items-center gap-3 min-h-11 py-1">
@@ -486,9 +486,9 @@ function HomePage() {
 
         <div className="mt-auto border-t border-white/10 pt-4 px-2 text-[11px] text-slate-400 leading-relaxed">
           Shortcuts:{" "}
-          <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">R</kbd> satellite Â·{" "}
-          <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">A</kbd> alerts Â·{" "}
-          <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">F</kbd> forecasts Â·{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">R</kbd> satellite ·{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">A</kbd> alerts ·{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">F</kbd> forecasts ·{" "}
           <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono text-[10px]">S</kbd> settings
         </div>
       </aside>
@@ -522,7 +522,7 @@ function HomePage() {
               {city.name}<span className="text-sky-400/80 text-xl ml-2 font-normal">MI</span>
             </h2>
             <p className="text-xs text-slate-400 font-mono truncate mt-0.5">
-              ZIP {city.zip} Â· {city.county} County Â· {MICHIGAN_CITIES.length.toLocaleString()} MI ZIPs indexed
+              ZIP {city.zip} · {city.county} County · {MICHIGAN_CITIES.length.toLocaleString()} MI ZIPs indexed
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -563,7 +563,7 @@ function HomePage() {
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2">
                       <span className="font-display text-7xl md:text-8xl font-bold leading-none text-white tracking-tight">
-                        {Math.round(current.temperature)}Â°
+                        {Math.round(current.temperature)}°
                       </span>
                       <span className="text-lg text-sky-400 font-mono">{current.temperatureUnit}</span>
                     </div>
@@ -578,8 +578,8 @@ function HomePage() {
                     windSpeedStr={current.windSpeed}
                   />
                   <Metric icon={Wind} label="Wind" value={`${current.windDirection} ${current.windSpeed}`} />
-                  <Metric icon={Droplets} label="Humidity" value={current.relativeHumidity?.value != null ? `${Math.round(current.relativeHumidity.value)}%` : "â€”"} />
-                  <Metric icon={Thermometer} label="Dew Point" value={current.dewpoint?.value != null ? `${Math.round((current.dewpoint.value * 9) / 5 + 32)}Â°F` : "â€”"} />
+                  <Metric icon={Droplets} label="Humidity" value={current.relativeHumidity?.value != null ? `${Math.round(current.relativeHumidity.value)}%` : "—"} />
+                  <Metric icon={Thermometer} label="Dew Point" value={current.dewpoint?.value != null ? `${Math.round((current.dewpoint.value * 9) / 5 + 32)}°F` : "—"} />
                   <Metric icon={Gauge} label="Precip" value={current.probabilityOfPrecipitation?.value != null ? `${current.probabilityOfPrecipitation.value}%` : "0%"} />
                 </div>
               </div>
@@ -615,7 +615,7 @@ function HomePage() {
               <RadarPanel />
             </div>
 
-            {/* Tool shortcuts â€” full pages live under /tools */}
+            {/* Tool shortcuts — full pages live under /tools */}
             <section className="weather-tools min-w-0 space-y-4">
               <div className="flex items-end justify-between gap-3 flex-wrap">
                 <div>
@@ -631,7 +631,7 @@ function HomePage() {
                 <ToolCard to="/snow" icon={Cloud} label="Snow day" blurb="School closure estimate." />
                 <ToolCard to="/snow-report" icon={Mountain} label="Ski Hub" blurb="Base depth & powder." badge="New" />
                 <ToolCard to="/alerts-map"    icon={AlertTriangle}    label="Alerts Map"     blurb="Counties shaded live." badge="Live" />
-                <ToolCard to="/outlook"       icon={Cloud}            label="Severe Outlook" blurb="SPC Days 1â€“8." />
+                <ToolCard to="/outlook"       icon={Cloud}            label="Severe Outlook" blurb="SPC Days 1–8." />
                 <ToolCard to="/lightning"     icon={Activity}         label="Lightning"      blurb="Real-time strikes." badge="Live" />
                 <ToolCard to="/satellite"     icon={Eye}              label="Satellite"      blurb="GOES-19 over MI." badge="Live" />
                 <ToolCard to="/storm-reports" icon={ListOrdered}      label="Storm Reports"  blurb="Today / yesterday." />
@@ -644,7 +644,7 @@ function HomePage() {
                 <ToolCard to="/tools"         icon={Radio}            label="All tools"      blurb="Hub of everything." />
               </div>
               <Button asChild variant="outline" className="w-full mt-2 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 h-11">
-                <Link to="/mobile"><Smartphone className="h-4 w-4 mr-2 text-sky-400" /> iOS + Android Â· Coming soon</Link>
+                <Link to="/mobile"><Smartphone className="h-4 w-4 mr-2 text-sky-400" /> iOS + Android · Coming soon</Link>
               </Button>
             </section>
 
@@ -669,9 +669,9 @@ function HomePage() {
                         {new Date(p.startTime).toLocaleTimeString([], { hour: "numeric" })}
                       </p>
                       <img src={p.icon} alt="" className="h-8 w-8 mx-auto my-1" />
-                      <p className="font-display font-bold text-base text-white">{Math.round(p.temperature)}Â°</p>
+                      <p className="font-display font-bold text-base text-white">{Math.round(p.temperature)}°</p>
                       <p className={cn("text-[10px] font-mono", p.probabilityOfPrecipitation?.value ? "text-sky-400" : "text-transparent")}>
-                        {p.probabilityOfPrecipitation?.value ? `${p.probabilityOfPrecipitation.value}%` : "Â·"}
+                        {p.probabilityOfPrecipitation?.value ? `${p.probabilityOfPrecipitation.value}%` : "·"}
                       </p>
                     </div>
                   ))}
@@ -689,7 +689,7 @@ function HomePage() {
                       <img src={p.icon} alt="" className="h-7 w-7 rounded-md shrink-0 bg-white/5" />
                       <div className="flex-1 text-xs text-slate-400 truncate min-w-0">{p.shortForecast}</div>
                       <div className={cn("font-display text-sm font-bold shrink-0 px-2 py-0.5 rounded-lg", p.isDaytime ? "bg-amber-500/10 text-amber-300" : "bg-sky-500/10 text-sky-300")}>
-                        {Math.round(p.temperature)}Â°
+                        {Math.round(p.temperature)}°
                       </div>
                     </div>
                   ))}
@@ -703,14 +703,14 @@ function HomePage() {
 
             <div className="weather-source flex flex-wrap items-center justify-center gap-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 pt-2">
               <Eye className="h-3.5 w-3.5" />
-              NOAA / NWS Â· Open-Meteo Â· Updated{" "}
+              NOAA / NWS · Open-Meteo · Updated{" "}
               <span suppressHydrationWarning>
                 {new Date(weather.data.forecast.properties.updated).toLocaleTimeString()}
               </span>
               <span className="text-white/15">|</span>
               <span>{allAlerts.length} active MI alerts (land + Great Lakes marine)</span>
               <span className="text-white/15">|</span>
-              <Link to="/forecasts" className="text-sky-400 hover:underline">Read NWS text products â†’</Link>
+              <Link to="/forecasts" className="text-sky-400 hover:underline">Read NWS text products →</Link>
             </div>
           </>
         )}
@@ -720,7 +720,7 @@ function HomePage() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4 flex-wrap">
             <span className="flex items-center gap-2 flex-wrap">
-              Â© MIWeather Â· Part of Michigan Weather Authority. Unofficial Â· NWS + Open-Meteo.
+              © MIWeather · Part of Michigan Weather Authority. Unofficial · NWS + Open-Meteo.
             </span>
             {/* Hyperping Status Badge Widget */}
             <div id="hyperping-badge"></div>
@@ -800,7 +800,7 @@ function CitySearch({ city, onPick }: { city: MichiganCity; onPick: (c: Michigan
             disabled={loading}
           >
             <Crosshair className={"h-3.5 w-3.5 text-sky-400 " + (loading ? "animate-pulse" : "")} />
-            {loading ? "Locatingâ€¦" : "Use my location"}
+            {loading ? "Locating…" : "Use my location"}
           </Button>
 
           <div className="relative">
@@ -809,7 +809,7 @@ function CitySearch({ city, onPick }: { city: MichiganCity; onPick: (c: Michigan
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search city, ZIP, or countyâ€¦"
+              placeholder="Search city, ZIP, or county…"
               className="pl-8 h-9 text-sm bg-white/5 border-white/10 rounded-xl focus-visible:ring-0 shadow-none"
             />
           </div>
@@ -859,14 +859,14 @@ function ExtraStatsPanel({ data, loading }: { data: ExtraStats | undefined; load
   const aqiAlert = data?.aqi != null && data.aqi > 100
     ? { tone: "text-orange-400", title: "Unhealthy air quality" } : null;
   const uvAlert = data?.uvIndex != null && data.uvIndex >= 8
-    ? { tone: "text-orange-400", title: "Very high UV â€” burn risk" } : null;
+    ? { tone: "text-orange-400", title: "Very high UV — burn risk" } : null;
   const uvMaxAlert = data?.uvIndexMax != null && data.uvIndexMax >= 8
     ? { tone: "text-orange-400", title: "Very high UV today" } : null;
   const visAlert = data?.visibilityMi != null && data.visibilityMi < 1
     ? { tone: "text-amber-400", title: "Low visibility" } : null;
   const pressAlert =
     data?.pressureMb != null && data.pressureMb < 1000
-      ? { tone: "text-sky-400", title: "Low pressure â€” stormy" }
+      ? { tone: "text-sky-400", title: "Low pressure — stormy" }
       : data?.pressureMb != null && data.pressureMb > 1030
       ? { tone: "text-amber-400", title: "Unusually high pressure" }
       : null;
@@ -882,7 +882,7 @@ function ExtraStatsPanel({ data, loading }: { data: ExtraStats | undefined; load
       <div className="grid grid-cols-2 gap-3">
         <BigStat
           label="Air Quality (US AQI)"
-          value={data?.aqi != null ? Math.round(data.aqi) : "â€”"}
+          value={data?.aqi != null ? Math.round(data.aqi) : "—"}
           chip={aqi.label}
           chipClass={aqi.color}
           loading={loading}
@@ -890,7 +890,7 @@ function ExtraStatsPanel({ data, loading }: { data: ExtraStats | undefined; load
         />
         <BigStat
           label="UV Index"
-          value={data?.uvIndex != null ? data.uvIndex.toFixed(1) : "â€”"}
+          value={data?.uvIndex != null ? data.uvIndex.toFixed(1) : "—"}
           chip={uv.label}
           chipClass={uv.color}
           loading={loading}
@@ -898,14 +898,14 @@ function ExtraStatsPanel({ data, loading }: { data: ExtraStats | undefined; load
         />
       </div>
       <div className="grid grid-cols-2 gap-3 text-xs pt-2">
-        <Metric icon={Eye} label="Visibility" value={data?.visibilityMi != null ? `${data.visibilityMi} mi` : "â€”"} alert={visAlert} />
-        <Metric icon={Gauge} label="Pressure" value={data?.pressureMb != null ? `${data.pressureMb} mb` : "â€”"} alert={pressAlert} />
-        <Metric icon={Cloud} label="Cloud" value={data?.cloudCover != null ? `${Math.round(data.cloudCover)}%` : "â€”"} />
-        <Metric icon={Sun} label="UV Max" value={data?.uvIndexMax != null ? data.uvIndexMax.toFixed(1) : "â€”"} alert={uvMaxAlert} />
+        <Metric icon={Eye} label="Visibility" value={data?.visibilityMi != null ? `${data.visibilityMi} mi` : "—"} alert={visAlert} />
+        <Metric icon={Gauge} label="Pressure" value={data?.pressureMb != null ? `${data.pressureMb} mb` : "—"} alert={pressAlert} />
+        <Metric icon={Cloud} label="Cloud" value={data?.cloudCover != null ? `${Math.round(data.cloudCover)}%` : "—"} />
+        <Metric icon={Sun} label="UV Max" value={data?.uvIndexMax != null ? data.uvIndexMax.toFixed(1) : "—"} alert={uvMaxAlert} />
       </div>
       <div className="flex items-center justify-between text-xs font-mono text-slate-300 pt-3 border-t border-white/10">
-        <span className="inline-flex items-center gap-1.5"><Sunrise className="h-4 w-4 text-amber-400" /> {data?.sunrise ? new Date(data.sunrise).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "â€”"}</span>
-        <span className="inline-flex items-center gap-1.5"><Sunset className="h-4 w-4 text-orange-400" /> {data?.sunset ? new Date(data.sunset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "â€”"}</span>
+        <span className="inline-flex items-center gap-1.5"><Sunrise className="h-4 w-4 text-amber-400" /> {data?.sunrise ? new Date(data.sunrise).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}</span>
+        <span className="inline-flex items-center gap-1.5"><Sunset className="h-4 w-4 text-orange-400" /> {data?.sunset ? new Date(data.sunset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}</span>
         {data?.pm25 != null && <span className="text-slate-400">PM2.5 {data.pm25.toFixed(1)}</span>}
       </div>
     </div>
@@ -920,7 +920,7 @@ function BigStat({ label, value, chip, chipClass, loading, alert }: { label: str
         {alert && <AlertTriangle className={cn("h-3 w-3", alert.tone)} aria-label={alert.title}><title>{alert.title}</title></AlertTriangle>}
       </p>
       <div className="flex items-end gap-2 mt-1">
-        <span className={cn("font-display text-3xl font-bold leading-none text-white", loading && "opacity-30", alert && alert.tone)}>{loading ? "â€¦" : value}</span>
+        <span className={cn("font-display text-3xl font-bold leading-none text-white", loading && "opacity-30", alert && alert.tone)}>{loading ? "…" : value}</span>
       </div>
       <span className={cn("inline-block mt-2 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border", chipClass)}>{chip}</span>
     </div>
@@ -988,7 +988,7 @@ function NotifyToggle() {
 
       toast.success(
         pushOk
-          ? "Push alerts on â€” you'll be notified even when the app is closed"
+          ? "Push alerts on — you'll be notified even when the app is closed"
           : "Alerts on for this tab (background push unsupported on this browser)",
       );
     } finally {
@@ -1116,10 +1116,10 @@ function useAlertNotifications(entries: AlertEntry[], city: MichiganCity, prefs:
 
         const title = e.kind === "shared" ? alertTitle(e) : e.alert.properties.event;
         const body = e.kind === "shared"
-          ? `${e.alert.areas.join(", ")} â€” ${e.alert.headline}`
+          ? `${e.alert.areas.join(", ")} — ${e.alert.headline}`
           : `${e.alert.properties.areaDesc}`;
         try {
-          const prefix = isEas ? "ðŸš¨" : "âš ";
+          const prefix = isEas ? "🚨" : "⚠";
           if (reg) reg.showNotification(`${prefix} ${title}`, { body, tag: id, data: { url: "/" } });
           else new Notification(`${prefix} ${title}`, { body, tag: id });
         } catch {}
@@ -1163,7 +1163,7 @@ function useForecastNotifications(city: MichiganCity, weather: WeatherBundle | u
           if (today) {
             send(
               `Today in ${city.name}`,
-              `${today.name}: ${today.shortForecast}, ${Math.round(today.temperature)}Â°. ${today.detailedForecast.slice(0, 140)}`,
+              `${today.name}: ${today.shortForecast}, ${Math.round(today.temperature)}°. ${today.detailedForecast.slice(0, 140)}`,
               `mwa-daily-${key}`,
             );
             localStorage.setItem(LS_FORECAST_DAILY, key);
@@ -1177,8 +1177,8 @@ function useForecastNotifications(city: MichiganCity, weather: WeatherBundle | u
           if (nextHour) {
             const pop = nextHour.probabilityOfPrecipitation?.value;
             send(
-              `Next hour Â· ${city.name}`,
-              `${nextHour.shortForecast}, ${Math.round(nextHour.temperature)}Â°${pop ? ` Â· ${pop}% precip` : ""}`,
+              `Next hour · ${city.name}`,
+              `${nextHour.shortForecast}, ${Math.round(nextHour.temperature)}°${pop ? ` · ${pop}% precip` : ""}`,
               `mwa-hourly-${key}`,
             );
             localStorage.setItem(LS_FORECAST_HOURLY, key);
@@ -1201,7 +1201,7 @@ function EasTickerBar({ entries }: { entries: AlertEntry[] }) {
       const isNetwork = e.alert.kind === "mwa-network";
       return {
         title: alertTitle(e),
-        meta: `${e.alert.areas.join(", ")} â€” ${e.alert.headline}`,
+        meta: `${e.alert.areas.join(", ")} — ${e.alert.headline}`,
         isNetwork,
       };
     }
@@ -1221,7 +1221,7 @@ function EasTickerBar({ entries }: { entries: AlertEntry[] }) {
       <div className="flex items-stretch max-w-[100vw]">
         <div className={cn("flex-none px-4 grid place-items-center text-[11px] font-mono font-bold uppercase tracking-wider gap-1.5 border-r", tierBg)}>
           <span className="flex items-center gap-1.5">
-            <Megaphone className="h-3.5 w-3.5 animate-pulse" /> {label} Â· {entries.length}
+            <Megaphone className="h-3.5 w-3.5 animate-pulse" /> {label} · {entries.length}
           </span>
         </div>
         <div className="overflow-hidden flex-1 min-w-0 group bg-amber-500/5">
@@ -1229,9 +1229,9 @@ function EasTickerBar({ entries }: { entries: AlertEntry[] }) {
             {doubled.map((t, i) => (
               <span key={i} className="text-xs font-display tracking-wider font-semibold uppercase flex items-center gap-2">
                 <span className={cn("font-bold", t.isNetwork ? "text-sky-400" : "text-amber-400")}>
-                  {t.isNetwork ? "ðŸ“¡" : "ðŸš¨"} {t.title}
+                  {t.isNetwork ? "📡" : "🚨"} {t.title}
                 </span>
-                <span className="text-slate-400 normal-case font-sans font-normal tracking-normal">â€” {t.meta}</span>
+                <span className="text-slate-400 normal-case font-sans font-normal tracking-normal">— {t.meta}</span>
               </span>
             ))}
           </div>
@@ -1249,7 +1249,7 @@ function TickerBar({ entries, city }: { entries: AlertEntry[]; city?: MichiganCi
     if (e.kind === "shared") {
       return {
         title: alertTitle(e),
-        meta: `${e.alert.areas.join(", ")} â€” ${e.alert.headline}`,
+        meta: `${e.alert.areas.join(", ")} — ${e.alert.headline}`,
         rank: entrySevRank(e),
       };
     }
@@ -1277,7 +1277,7 @@ function TickerBar({ entries, city }: { entries: AlertEntry[]; city?: MichiganCi
       <div className="flex items-stretch max-w-[100vw]">
         <div className={cn("flex-none px-4 grid place-items-center text-[11px] font-mono font-bold uppercase tracking-wider gap-1.5 border-r", tierBg)}>
           <span className="flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 animate-pulse" /> {tierLabel} Â· {items.length}
+            <AlertTriangle className="h-3.5 w-3.5 animate-pulse" /> {tierLabel} · {items.length}
           </span>
         </div>
         <div className={cn("overflow-hidden flex-1 min-w-0 group", topRank >= 3 ? "bg-rose-500/5" : topRank === 2 ? "bg-amber-500/5" : topRank === 1 ? "bg-yellow-500/5" : "bg-emerald-500/5")}>
@@ -1291,8 +1291,8 @@ function TickerBar({ entries, city }: { entries: AlertEntry[]; city?: MichiganCi
                 "text-emerald-400";
               return (
                 <span key={i} className="text-xs font-display tracking-wider font-semibold uppercase flex items-center gap-2">
-                  <span className={cn("font-bold", c)}>âš¡ {t.title}</span>
-                  <span className="text-slate-400 normal-case font-sans font-normal tracking-normal">â€” {t.meta}</span>
+                  <span className={cn("font-bold", c)}>⚡ {t.title}</span>
+                  <span className="text-slate-400 normal-case font-sans font-normal tracking-normal">— {t.meta}</span>
                 </span>
               );
             })}
@@ -1389,7 +1389,7 @@ function GroupedAlerts({ entries, city }: { entries: AlertEntry[]; city?: Michig
             <div className={cn("flex items-center justify-between rounded-xl border px-3 py-1.5", g.color)}>
               <h3 className="font-display tracking-wider uppercase text-xs font-bold">{g.label}</h3>
               <span className="text-[10px] font-mono opacity-80">
-                {localCount > 0 ? `${localCount} for ${city!.name} Â· ` : ""}{list.length} active
+                {localCount > 0 ? `${localCount} for ${city!.name} · ` : ""}{list.length} active
               </span>
             </div>
             <div className="space-y-3">
@@ -1440,7 +1440,7 @@ function FullAlert({ entry }: { entry: AlertEntry }) {
           )}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400 pt-1">
             <span>Areas: {a.areas.join(", ")}</span>
-            <span>Issued by {a.issuer} Â· {new Date(a.issued_at).toLocaleString()}</span>
+            <span>Issued by {a.issuer} · {new Date(a.issued_at).toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -1463,7 +1463,7 @@ function FullAlert({ entry }: { entry: AlertEntry }) {
         {p.instruction && (
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm whitespace-pre-wrap">{p.instruction}</div>
         )}
-        <div className="text-[10px] font-mono text-slate-400 pt-1">Areas: {p.areaDesc} Â· Issued by {p.senderName}</div>
+        <div className="text-[10px] font-mono text-slate-400 pt-1">Areas: {p.areaDesc} · Issued by {p.senderName}</div>
       </div>
     </div>
   );
@@ -1557,8 +1557,8 @@ function FeelsLikeMetric({ tempF, humidity, windSpeedStr }: { tempF: number; hum
   const rounded = Math.round(value);
   const label = mode === "wind-chill" ? "Wind Chill" : mode === "heat-index" ? "Heat Index" : "Feels Like";
   const danger =
-    mode === "wind-chill" && rounded <= 0 ? { tone: "text-sky-400", title: "Dangerous cold â€” frostbite risk" }
-    : mode === "heat-index" && rounded >= 100 ? { tone: "text-orange-400", title: "Dangerous heat â€” heat illness risk" }
+    mode === "wind-chill" && rounded <= 0 ? { tone: "text-sky-400", title: "Dangerous cold — frostbite risk" }
+    : mode === "heat-index" && rounded >= 100 ? { tone: "text-orange-400", title: "Dangerous heat — heat illness risk" }
     : null;
 
   return (
@@ -1578,7 +1578,7 @@ function FeelsLikeMetric({ tempF, humidity, windSpeedStr }: { tempF: number; hum
             </AlertTriangle>
           )}
         </p>
-        <p className={cn("text-sm font-semibold text-white", danger && danger.tone)}>{rounded}Â°F</p>
+        <p className={cn("text-sm font-semibold text-white", danger && danger.tone)}>{rounded}°F</p>
       </div>
     </div>
   );
@@ -1589,7 +1589,7 @@ function LoadingPanel() {
     <div className="rounded-3xl border border-white/10 bg-[#0E1526]/80 p-12 grid place-items-center min-h-[280px]">
       <div className="flex flex-col items-center gap-3">
         <div className="h-14 w-14 rounded-full border-2 border-sky-400/20 border-t-sky-400 animate-spin" />
-        <p className="text-xs font-mono uppercase tracking-[0.25em] text-slate-400">Polling NWS feedâ€¦</p>
+        <p className="text-xs font-mono uppercase tracking-[0.25em] text-slate-400">Polling NWS feed…</p>
       </div>
     </div>
   );
@@ -1628,9 +1628,9 @@ function Greeting() {
     const update = () => {
       const d = new Date();
       const h = d.getHours();
-      const part = h < 5 ? "Â· ðŸŒ™ Night owl mode" : h < 12 ? "Â· â˜€ï¸ Good morning" : h < 17 ? "Â· ðŸŒ¤ï¸ Good afternoon" : h < 21 ? "Â· ðŸŒ‡ Good evening" : "Â· ðŸŒ™ Good night";
+      const part = h < 5 ? "· 🌙 Night owl mode" : h < 12 ? "· ☀️ Good morning" : h < 17 ? "· 🌤️ Good afternoon" : h < 21 ? "· 🌇 Good evening" : "· 🌙 Good night";
       const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      setTxt(`${part} Â· ${time}`);
+      setTxt(`${part} · ${time}`);
     };
     update();
     const id = setInterval(update, 30000);
