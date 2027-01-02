@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+﻿import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -17,6 +17,7 @@ import { THEME_BOOT_SCRIPT, getTheme, getMode } from "../lib/theme";
 import { StatusBanner } from "../components/StatusBanner";
 import { HaileyChat } from "../components/HaileyChat";
 import { ChristmasBanner } from "../components/ChristmasBanner";
+import { PqcBanner } from "../components/PqcBanner";
 import { AssistantAnnouncement } from "@/components/AssistantAnnouncement";
 import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 
@@ -166,6 +167,7 @@ function RootComponent() {
 
     return (
     <QueryClientProvider client={queryClient}>
+      <PqcBanner />
       <ChristmasBanner />
       <StatusBanner />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
